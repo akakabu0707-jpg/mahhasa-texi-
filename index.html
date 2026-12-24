@@ -880,7 +880,7 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.target.tagName=='INPUT
 addEventListener('keydown',e=>{if(st.s=='unl'&&e.code=='Enter'&&!e.repeat&&document.activeElement?.tagName!='BUTTON'){e.preventDefault();$('ub').click()}});
 addEventListener('keyup',e=>{if(MAP[e.code])K[MAP[e.code]]=0});
 addEventListener('blur',()=>{for(const k in K)K[k]=0;if(st.s=='race'&&st.t>0&&!me.fin&&!me.dead&&!NET.on)pause()});
-let padOff=()=>{};document.addEventListener('visibilitychange',()=>{if(document.hidden&&st.s=='race'&&!NET.on&&!me.fin)pause()});let touch=matchMedia('(pointer:coarse)').matches;if(touch){document.body.classList.add('touch');$('keys').innerHTML='<b>操作</b><span>アクセルは自動。左の丸いハンドルを滑らせた分だけ曲がる。右のボタンでブースト（2周目から）、ドリフト、ブレーキ、攻撃。スマホは横向きがおすすめ。</span>'}
+let padOff=()=>{};document.addEventListener('visibilitychange',()=>{if(NET.room){clearTimeout(NET.ht);if(document.hidden)put({hid:1});else NET.ht=setTimeout(()=>put({hid:null}),1500)}if(document.hidden&&st.s=='race'&&!NET.on&&!me.fin)pause()});let touch=matchMedia('(pointer:coarse)').matches;if(touch){document.body.classList.add('touch');$('keys').innerHTML='<b>操作</b><span>アクセルは自動。左の丸いハンドルを滑らせた分だけ曲がる。右のボタンでブースト（2周目から）、ドリフト、ブレーキ、攻撃。スマホは横向きがおすすめ。</span>'}
 /* ハンドル：中心からの距離がそのまま切れ角になる。端の矢印を押すだけでもよい */
 {const p=$('pad'),k=$('kn');let id=null;const mv=e=>{const q=p.getBoundingClientRect(),v=clamp((e.clientX-q.left-q.width/2)/(q.width*.36),-1,1);K.ax=Math.abs(v)<.09?0:v;k.style.transform=`translateX(${v*q.width*.32}px)`};const off=()=>{id=null;K.ax=0;k.style.transform='';p.classList.remove('on')};padOff=off;
  p.addEventListener('pointerdown',e=>{e.preventDefault();if(id!=null)return;id=e.pointerId;try{p.setPointerCapture(id)}catch(_){}p.classList.add('on');mv(e)});p.addEventListener('pointermove',e=>{if(e.pointerId==id)mv(e)});for(const n of['pointerup','pointercancel','lostpointercapture'])p.addEventListener(n,e=>{if(e.pointerId==id)off()});
@@ -1120,9 +1120,9 @@ const P2P=(()=>{const MAX=8;let lib=null;
  const seat=id=>new Promise((ok,ng)=>{const p=new Peer(id,window.__peerOpt||{debug:0}),t=setTimeout(()=>{p.destroy();ng({code:'timeout'})},12000);p.once('open',()=>{clearTimeout(t);ok(p)});p.on('error',e=>{clearTimeout(t);if(!p.open)p.destroy();ng({code:e.type})})});
  async function join(name,create){await load();const base='mach30-'+ver()+'-'+name.replace(/[^a-z0-9]/g,'');let peer=null,slot=0;
   for(;slot<MAX&&!peer;slot++)try{peer=await seat(base+'-'+slot)}catch(e){if(e.code!='unavailable-id')throw e;if(create)throw{code:'taken'}}if(!peer)throw{code:'full'};slot--;
-  const me=peer.id,conns=new Map(),info=new Map(),lost=new Map(),trying=new Map(),okId=id=>id!=me&&id.startsWith(base+'-')&&/^[0-7]$/.test(id.slice(base.length+1));let mine={},seq=0,hs=[],snap=[],closed=false,dirty=false,warn=null;
+  const me=peer.id,conns=new Map(),info=new Map(),lost=new Map(),trying=new Map(),okId=id=>id!=me&&id.startsWith(base+'-')&&/^[0-7]$/.test(id.slice(base.length+1));let mine={},seq=0,hs=[],snap=[],closed=false,dirty=0,sentAt=0,warn=null;
   const upd=()=>{snap=[Object.freeze({peer:me,isMe:true,sameTab:true,kind:'viewer',presence:{...mine},updatedAt:Date.now()}),...info.values()];for(const h of hs)h({peers:snap})};
-  const send=()=>{if(closed)return;const m={q:++seq,p:mine};for(const s of conns.values()){const c=[...s].find(c=>c.open);if(c&&!(c.dataChannel?.bufferedAmount>65536))try{c.send(m)}catch(e){}}};
+  const send=()=>{if(closed)return;sentAt=Date.now();const m={q:++seq,p:mine};for(const s of conns.values()){const c=[...s].find(c=>c.open);if(c&&!(c.dataChannel?.bufferedAmount>65536))try{c.send(m)}catch(e){}}};
   const drop=(id,c)=>{const s=conns.get(id);if(s){s.delete(c);if(s.size)return;conns.delete(id)}if(info.delete(id)){lost.set(id,Date.now());upd()}};
   const add=c=>{const id=c.peer;if(closed||!okId(id)){c.close();return}
    c.on('open',()=>{trying.delete(id);lost.delete(id);if(!conns.has(id))conns.set(id,new Set());conns.get(id).add(c);try{c.send({q:++seq,p:mine})}catch(e){}});
@@ -1132,13 +1132,13 @@ const P2P=(()=>{const MAX=8;let lib=null;
   const dial=id=>{if(closed||peer.disconnected||conns.has(id))return;trying.set(id,Date.now());const c=peer.connect(id,{serialization:'json',reliable:false});if(c)add(c)};
   peer.on('connection',add);peer.on('error',e=>{if(e.type=='peer-unavailable'){const id=String(e.message).split(' ').pop();trying.delete(id)}});peer.on('disconnected',()=>setTimeout(()=>{if(!closed&&!peer.destroyed&&peer.disconnected)try{peer.reconnect()}catch(e){}},1500));
   for(let i=0;i<MAX;i++)if(i!=slot)dial(base+'-'+i);
-  const t1=setInterval(()=>{if(dirty){dirty=false;send()}},33),t2=setInterval(()=>{send();const n=Date.now();
+  const t2=setInterval(()=>{const n=Date.now();if(n-sentAt>600)send();
    for(const[id,o]of info)if(n-o.updatedAt>9000){for(const c of[...(conns.get(id)||[])])c.close();conns.delete(id);info.delete(id);lost.set(id,n);upd()} // 黙って消えた人
    for(const[id,t]of lost){if(n-t>60000)lost.delete(id);else if(!(n-(trying.get(id)||0)<5000))dial(id)}
    for(const[id,t]of trying)if(n-t>12000&&!conns.has(id)){trying.delete(id);if(!lost.has(id)&&warn)warn()}},800);
   const bye=()=>{for(const s of conns.values())for(const c of s)try{c.send({bye:1})}catch(e){}};addEventListener('pagehide',bye);upd();
   await new Promise(r=>setTimeout(r,900)); // 先にいる人が見えるまで少し待つ
-  return{name,p2p:true,peers:()=>snap,presence:async p=>{for(const k in p)if(p[k]===null)delete mine[k];else mine[k]=p[k];upd_();dirty=true},onPeers:h=>{hs.push(h);Promise.resolve().then(upd);return()=>{hs=hs.filter(x=>x!=h)}},onFail:f=>{warn=f},leave:async()=>{bye();closed=true;hs=[];clearInterval(t1);clearInterval(t2);removeEventListener('pagehide',bye);setTimeout(()=>peer.destroy(),250)}};
+  return{name,p2p:true,peers:()=>snap,presence:async p=>{for(const k in p)if(p[k]===null)delete mine[k];else mine[k]=p[k];upd_();if(!dirty){dirty=1;queueMicrotask(()=>{dirty=0;send()})}},onPeers:h=>{hs.push(h);Promise.resolve().then(upd);return()=>{hs=hs.filter(x=>x!=h)}},onFail:f=>{warn=f},leave:async()=>{bye();closed=true;hs=[];clearInterval(t2);removeEventListener('pagehide',bye);setTimeout(()=>peer.destroy(),250)}};
   function upd_(){snap=[Object.freeze({peer:me,isMe:true,sameTab:true,kind:'viewer',presence:{...mine},updatedAt:Date.now()}),...info.values()]}}
  return{join,p2p:true}})();
 NET.ready=(async()=>{try{NET.api=window.claude?.use?await window.claude.use('room'):window.RTCPeerConnection?P2P:null}catch(e){NET.api=null}lobby()})();
@@ -1150,27 +1150,35 @@ async function joinRoom(code,create,n=0){if(NET.busy)return;NET.busy=true;try{aw
 async function joinRoom_(code,create,n){NET.msg='接続中…';lobby();await NET.ready;if(!NET.api){NET.msg='この開き方では接続できません。Claudeにログインした状態で、共有されたページを開いてください。';lobby();return}
  try{NET.room=await NET.api.join(NET.api.p2p?code:'mach-'+code,create)}catch(e){const k=e&&e.code;if(k=='not_permitted')NET.room=NET.api;else if(k=='taken'&&n<5)return joinRoom_(newCode(),true,n+1);else{NET.msg=k=='full'?'この部屋は満員です（8人まで）。':k=='lib'?'通信用のファイルを読みこめませんでした。ネット接続を確かめてください。':'部屋に入れませんでした。少し待ってからもう一度試してください。';lobby();return}}
  if(NET.room.onFail)NET.room.onFail(()=>{NET.msg='部屋の人と直接つながりませんでした。学校や会社の回線では通信が止められることがあります。別の回線（スマホの回線など）で試してください。';lobby()});
- NET.prev=null;NET.code=code;NET.j=NET.jt=Date.now();NET.msg='';NET.go=0;put({rm:code,j:NET.j,jt:NET.jt,n:nick(S.nick),mc:S.mc,go:null,c:null,cp:null,r:null});NET.off=NET.room.onPeers(recv,()=>{NET.msg='接続が切れました。';leaveRoom()});recv()}
+ NET.prev=null;NET.code=code;NET.j=NET.jt=Date.now();NET.msg='';NET.go=0;put({rm:code,j:NET.j,jt:NET.jt,n:nick(S.nick),mc:S.mc,hid:null,go:null,c:null,cp:null,r:null});NET.off=NET.room.onPeers(recv,()=>{NET.msg='接続が切れました。';leaveRoom()});recv()}
 function leaveRoom(){if(NET.off)NET.off();NET.off=null;const r=NET.room;NET.room=null;if(r){if(r.leave)r.leave().catch(()=>{});else r.presence({rm:null,c:null,cp:null,go:null,r:null,j:null}).catch(()=>{})}NET.on=false;NET.code='';for(const c of cars){c.net=0;c.hum=0;c.nk=''}lobby()}
-function recv(){if(!NET.room)return;const ps=peers().sort((a,b)=>a.presence.j-b.presence.j||(a.peer<b.peer?-1:1)),mine=ps.find(p=>p.sameTab);if(mine)NET.me=mine.peer;const h=ps.find(alive);NET.host=h?h.peer:'';NET.ps=ps;
+function recv(){if(!NET.room)return;const ps=peers().sort((a,b)=>a.presence.j-b.presence.j||(a.peer<b.peer?-1:1)),mine=ps.find(p=>p.sameTab);if(mine)NET.me=mine.peer;const h=NET.on&&ps.find(p=>alive(p)&&!p.presence.hid)||ps.find(alive);NET.host=h?h.peer:'';NET.ps=ps;
  // 開始の合図：ホストが出したものだけ受け付ける
  const g=h&&h.presence.go;if(g&&typeof g=='object'&&typeof g.id=='number'&&g.id!=NET.go&&st.s!='race'&&g.s&&typeof g.s=='object'){NET.go=g.id;if(g.q&&g.q[NET.me]===NET.jt&&Number.isInteger(g.s[NET.me])&&cars[g.s[NET.me]]&&Array.isArray(g.o)&&new Set(g.o).size==N&&g.o.every(i=>Number.isInteger(i)&&i>=0&&i<N))startNet(g)}
- if(NET.on){owners();for(const p of ps){if(p.sameTab)continue;const d=p.presence;if(Array.isArray(d.c))apply(p,d.c);if(p.peer==NET.host&&Array.isArray(d.cp))for(const a of d.cp.slice(0,N))if(Array.isArray(a))apply(p,a);if(p.peer==NET.host&&!boss()&&Array.isArray(d.pk))for(const c of cars)c.pk=d.pk.includes(c.id)?1:0;if(p.peer==NET.host&&st.t<0&&typeof d.t=='number'&&d.t>st.t&&d.t<1)st.t=d.t}}
+ if(NET.on){owners();for(const p of ps){if(p.sameTab)continue;const d=p.presence;netClock(p);if(Array.isArray(d.c))apply(p,d.c);if(p.peer==NET.host&&Array.isArray(d.cp))for(const a of d.cp.slice(0,N))if(Array.isArray(a))apply(p,a);if(p.peer==NET.host&&!boss()&&Array.isArray(d.pk))for(const c of cars)c.pk=d.pk.includes(c.id)?1:0;if(p.peer==NET.host&&st.t<0&&typeof d.t=='number'&&d.t>st.t&&d.t<1)st.t=d.t}}
  lobby()}
 function owners(){const by={};for(const p of NET.ps||[])if(alive(p))by[p.peer]=p;for(const c of cars){const o=NET.seats[c.id],p=o&&by[o];c.hum=p?1:0;c.nk=p?nick(p.presence.n):'';c.net=c==me?0:p?o:NET.host==NET.me?0:NET.host}}
 /* [番号, s, x, h, 速度, 進行角, 向き, パワー, 状態, ゴール時間] */
 const pack=c=>[c.id,Math.round(c.s*10),Math.round(c.x*10),Math.round(c.h*10),Math.round(c.v),Math.round(c.ph*100),Math.round(c.th*100),Math.max(0,Math.round(c.en)),(c.boost>0?1:0)|(c.atk>0?(c.ad>0?4:2):0)|(c.spin>0?8:0)|(c.fin?16:0)|(c.dead?32:0)|(c.drift?64:0)|(c.heal>0?128:0),c.fin?Math.round(c.time*100):0];
-function apply(p,a){const c=cars[a[0]];if(!c||c==me||c.net!=p.peer||c.dead||c.seen===a)return;c.seen=a;const f=num(a[8],0,255)|0,v=num(a[4],0,420),g=c.tg||(c.tg={});
- g.v=v;g.s=num(a[1],-1e4,1e6)/10+v*.08;g.x=num(a[2],-600,600)/10;g.h=num(a[3],0,900)/10;g.ph=num(a[5],-150,150)/100;c.th=num(a[6],-150,150)/100;c.en=num(a[7],0,100);c.boost=f&1?.3:0;c.drift=f&64;c.heal=f&128?.15:0;
+/* 相手の時計とのずれ。いちばん早く届いた便を基準にすると、届く時刻のばらつきに振り回されない */
+const NETV=2;NET.clk={};
+function netClock(p){const t=p.presence.t;if(typeof t!='number'||!isFinite(t))return;const k=NET.clk[p.peer]||(NET.clk[p.peer]={t:-99,d:[],off:null});if(t<=k.t&&t>k.t-5)return;if(t<=k.t){k.d=[];k.off=null}k.t=t;k.d.push(st.t-t);if(k.d.length>16)k.d.shift();const m=Math.min(...k.d);k.off=k.off==null||Math.abs(m-k.off)>.5?m:k.off+(m-k.off)*.12}
+/* 届いた状態を「その時刻 t の位置」として覚える。古い便や同じ便は捨てる */
+function apply(p,a){const c=cars[a[0]];if(!c||c==me||c.net!=p.peer||c.dead||c.seen===a)return;c.seen=a;const t=num(p.presence.t,-10,3600),g=c.tg||(c.tg={t:-99});if(g.p==p.peer&&t<=g.t)return;const nx=num(a[2],-600,600)/10,gap=t-g.t;g.vx=g.p==p.peer&&gap<.4?lerp(g.vx||0,clamp((nx-g.x)/gap,-70,70),Math.min(1,gap*9)):0;g.p=p.peer;g.t=t;const f=num(a[8],0,255)|0;
+ g.v=num(a[4],0,420);g.s=num(a[1],-1e4,1e6)/10;g.x=num(a[2],-600,600)/10;g.h=num(a[3],0,900)/10;g.ph=num(a[5],-150,150)/100;g.th=num(a[6],-150,150)/100;c.en=num(a[7],0,100);c.boost=f&1?.3:0;c.drift=f&64;c.heal=f&128?.15:0;
  if(f&6&&!(c.atk>0)&&!(c.atl>st.t)){c.atk=.32;c.ad=f&4?1:-1;c.atl=st.t+.6}if(f&8&&!(c.spin>0)&&!(c.atl>st.t)){c.spin=.65;c.atl=st.t+.8}
  if(f&16&&!c.fin){c.fin=1;c.time=num(a[9],1,1e6)/100}}
-function netStep(c,dt){const g=c.tg;for(const k of['atk','spin','cd','inv','boost','heal'])if(c[k]>0)c[k]-=dt;if(!g)return;const vs=g.v*Math.cos(g.ph)*dt;g.s+=vs;g.x+=g.v*Math.sin(g.ph)*dt*.6;const e=g.s-c.s,k=1-Math.exp(-dt*9);if(Math.abs(e)>90){c.s=g.s;c.x=g.x}else{c.s+=vs+e*k;c.x+=(g.x-c.x)*k}c.h+=(g.h-c.h)*k;c.air=c.h>.6;c.v=g.v;c.ph=g.ph;c.ss=clamp(c.th*1.5,-1,1);c.d=c.s;c.lap=Math.max(c.lap,Math.floor(c.s/T.L)+1);frame(c.s,F);c.x=clamp(c.x,-F.w,F.w)}
-function netSend(dt){NET.sendT-=dt;if(NET.sendT>0)return;NET.sendT=.05;recv();const o={c:pack(me),t:Math.round(st.t*100)/100};o.cp=NET.host==NET.me?cars.filter(c=>c!=me&&!c.net).map(pack):null;o.pk=boss()?cars.filter(c=>c.pk).map(c=>c.id):null;put(o);
+/* 覚えた位置から「今」いるはずの場所を計算し、ずれはなめらかに吸収する */
+function netStep(c,dt){const g=c.tg;for(const k of['atk','spin','cd','inv','boost','heal'])if(c[k]>0)c[k]-=dt;if(!g||g.s==null)return;const q=NET.clk[g.p],age=clamp(st.t-(q&&q.off!=null?q.off:0)+.06-g.t,0,.6),cs=Math.cos(g.ph),ts=g.s+g.v*cs*age,tx=g.x+g.vx*Math.min(age,.25),k=1-Math.exp(-dt*7);
+ c.nv=c.nv==null?g.v*cs:lerp(c.nv,g.v*cs,1-Math.exp(-dt*12));c.nx_=c.nx_==null?0:lerp(c.nx_,g.vx,1-Math.exp(-dt*12));
+ if(Math.abs(ts-c.s)>90){c.s=ts;c.x=tx;c.nv=g.v*cs}else{c.s+=c.nv*dt;c.s+=(ts-c.s)*k;c.x+=c.nx_*dt;c.x+=(tx-c.x)*(1-Math.exp(-dt*6))}
+ c.h+=(g.h-c.h)*(1-Math.exp(-dt*12));c.air=c.h>.6;c.v=g.v;const r=1-Math.exp(-dt*12);c.ph+=(g.ph-c.ph)*r;c.th+=(g.th-c.th)*r;c.ss=clamp(c.th*1.5,-1,1);c.d=c.s;c.lap=Math.max(c.lap,Math.floor(c.s/T.L)+1);frame(c.s,F);c.x=clamp(c.x,-F.w,F.w)}
+function netSend(dt){NET.sendT-=dt;if(NET.sendT>0)return;NET.sendT=.05;recv();const o={c:pack(me),t:Math.round(st.t*1000)/1000};o.cp=NET.host==NET.me?cars.filter(c=>c!=me&&!c.net).map(pack):null;o.pk=boss()?cars.filter(c=>c.pk).map(c=>c.id):null;put(o);
  if(st.s=='end'&&(NET.ends-=.05)<0){NET.ends=.5;netTable()}}
 function hostStart(){const ps=NET.ps.slice(0,8),s={},q={},seats={},used=new Set();for(const p of ps){let m=num(p.presence.mc,0,N-1)|0;for(let k=0;used.has(m)&&k<N;k++)m=(m+1)%N;used.add(m);s[p.peer]=m;q[p.peer]=p.presence.jt}
  const cpu=MACHINES.map((_,i)=>i).filter(i=>!used.has(i)).sort(()=>R01()-.5),hu=[...used].sort(()=>R01()-.5);put({go:{id:Date.now(),k:S.course,d:S.diff,s,q,o:netGrid(s,[...cpu,...hu])}});setTimeout(recv,30)}
 function netGrid(s,all){const o=NET.prev?[...NET.prev].reverse():all.sort(()=>R01()-.5);if(NET.prev)for(const p in s){const w=Object.keys(NET.seats).find(k=>NET.seats[k]===p);if(w==null||+w==s[p])continue;const i=o.indexOf(+w),j=o.indexOf(s[p]);[o[i],o[j]]=[o[j],o[i]]}return o}
-function startNet(g){A.init();NET.on=true;NET.seat=g.s[NET.me];NET.seats={};for(const p in g.s)if(Number.isInteger(g.s[p]))NET.seats[g.s[p]]=p;NET.order=g.o;S.course=num(g.k,0,DUEL)|0;S.diff=num(g.d,0,3)|0;st.gp=null;st.rv=null;buildWorld(S.course);for(const c of cars){c.tg=null;c.seen=null}run();owners();st.sub='ネット対戦 '+Object.keys(g.s).length+'人';put({r:1,c:pack(me)});NET.last=performance.now()}
+function startNet(g){A.init();NET.on=true;NET.seat=g.s[NET.me];NET.seats={};for(const p in g.s)if(Number.isInteger(g.s[p]))NET.seats[g.s[p]]=p;NET.order=g.o;S.course=num(g.k,0,DUEL)|0;S.diff=num(g.d,0,3)|0;st.gp=null;st.rv=null;buildWorld(S.course);NET.clk={};for(const c of cars){c.tg=null;c.seen=null;c.nv=c.nx_=null}run();owners();st.sub='ネット対戦 '+Object.keys(g.s).length+'人';put({r:1,c:pack(me)});NET.last=performance.now()}
 const who=c=>c.nk?esc(c.nk):c.m[0];
 function netTable(){rank();if(me.fin)$('eh').textContent=me.rank==1?'優勝':me.rank+'位';$('tbl').innerHTML=st.order.map((c,i)=>`<div class="${c==me?'me':c.hum?'rv':''}"><span>${i+1}</span><span>${who(c)}</span><span>${c.dead?'リタイア':c.fin?fmt(c.time):'走行中'}</span></div>`).join('')}
 function netEnd(){st.s='end';A.eng(0,0,0);show(0,1,0);$('e3').hidden=true;$('eh').textContent='レース終了';$('es').textContent=me.fin?`タイム ${fmt(me.time)}　命中 ${st.ko}回`:`ほかの人の結果を待っています。`;$('e1').textContent='部屋に戻る';act=()=>{NET.on=false;put({r:null,c:null,cp:null,pk:null,go:null});for(const c of cars){c.net=0;c.hum=0;c.nk=''}toLobby()};NET.ends=0;put({r:null});netTable()}
