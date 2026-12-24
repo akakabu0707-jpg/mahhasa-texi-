@@ -178,7 +178,7 @@ h1{font-size:clamp(34px,7cqw,52px);line-height:1.05;margin:0 0 4px;color:var(--y
 <div id="lob" class="panel" hidden><h2 class="big">ネット対戦</h2>
  <div id="lx"><button id="lp" aria-label="前の機体">◀</button><span id="lmn" class="big"></span><button id="ln" aria-label="次の機体">▶</button></div>
  <div><div id="l1"><label>名前<input id="nk" maxlength="10" autocomplete="off" placeholder="10文字まで"></label><button id="lmk" class="go big">部屋を作る</button><div class="or">または、友達の部屋に入る</div><label>合言葉<input id="cd" maxlength="12" autocomplete="off" placeholder="例 4821"></label><button id="ljn" class="alt" style="width:100%;min-height:50px">入る</button></div>
- <div id="l2" hidden><div>合言葉</div><div id="lc" class="big"></div><div id="ll"></div><div id="lh"><select id="lk" aria-label="コース"></select><div class="seg" id="ld"></div></div><button id="lg" class="go big"></button></div>
+ <div id="l2" hidden><div>合言葉</div><div id="lc" class="big"></div><button id="li" class="alt" style="min-height:44px;padding:4px 14px;font-size:15px" hidden>招待リンクをコピー</button><div id="ll"></div><div id="lh"><select id="lk" aria-label="コース"></select><div class="seg" id="ld"></div></div><button id="lg" class="go big"></button></div>
  <div id="lm" role="status"></div><button id="lb" class="alt" style="width:100%;min-height:44px">戻る</button></div></div>
 <div id="vs" class="panel" hidden><h2 class="big" id="vh">今回のライバル</h2><p id="vp"></p><div><div class="nm big"><div><small>あなた</small><span id="v1"></span></div><b>VS</b><div><small>ライバル</small><span id="v2"></span></div></div><button id="go3" class="go big">第1戦へ</button></div></div>
 <div id="unl" class="panel" hidden><h2 class="big">新マシン解放</h2><div><div id="un" class="big"></div><div id="um" class="big"></div><div id="ut"></div><button id="ub" class="go big"></button></div></div>
@@ -1105,17 +1105,51 @@ function resume(){A.init();st.s='race';A.play=true;for(const k in K)K[k]=0;show(
 if(!Object.keys(S.best).length)$('kd').open=true;{const f=$('fs'),d=document.documentElement;if(touch&&document.fullscreenEnabled&&d.requestFullscreen){f.hidden=false;f.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await d.requestFullscreen({navigationUI:'hide'});await screen.orientation?.lock?.('landscape')}}catch(e){}};document.addEventListener('fullscreenchange',()=>{f.textContent=document.fullscreenElement?'全画面をやめる':'全画面にする';size()})}}$('start').onclick=toSelect;$('go2').onclick=enter;$('bk').onclick=toMenu;$('go3').onclick=run;$('e1').onclick=()=>act();$('e2').onclick=toMenu;$('e3').onclick=()=>repOpen();$('tp').onclick=pause;
 
 /* ===== ネット対戦 =====
-   サーバーなし。同じ合言葉の人の presence だけで同期する。
+   ゲーム用のサーバーなし。同じ合言葉の人の presence だけで同期する。
    ・自分の機体は自分が計算して送る（当たり判定と被害も自分側で決める）
    ・CPUはホスト（いちばん先に入った人）が計算して全員に送る。ホストが抜けたら次の人が引き継ぐ */
 const NET={api:undefined,room:null,code:'',on:false,j:0,seat:0,seats:{},order:null,go:0,host:'',me:'',off:null,sendT:0,ends:0,panel:false};
 const num=(v,a,b)=>typeof v=='number'&&isFinite(v)?clamp(v,a,b):0,esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),nick=v=>typeof v=='string'?v.replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g,'').slice(0,10)||'名無し':'名無し';
-NET.ready=(async()=>{try{NET.api=window.claude?.use?await window.claude.use('room'):null}catch(e){NET.api=null}lobby()})();
+/* Claudeの外（GitHub Pagesなど）での通信。PeerJSの無料の仲介所で合言葉から相手を探し、あとはブラウザ同士が直接つながる（WebRTC）。
+   部屋の席は8つで、席ごとに決まった名前を取り合う。全員が全員とつながるので、だれが抜けても続けられる。
+   使い方は Claude の room と同じ形：join → { peers, presence, onPeers, leave } */
+const P2P=(()=>{const MAX=8;let lib=null;
+ const load=()=>lib||(lib=new Promise((ok,ng)=>{if(window.Peer)return ok();const s=document.createElement('script');s.src='peerjs.min.js';s.onload=()=>ok();s.onerror=()=>{lib=null;ng({code:'lib'})};document.head.append(s)}));
+ // コースや機体の内容が違う版どうしはつながない
+ const ver=()=>{let h=5381;for(const ch of JSON.stringify([COURSES.slice(0,DUEL+1),MACHINES,GIM]))h=(h*33^ch.charCodeAt(0))>>>0;return h.toString(36)};
+ const seat=id=>new Promise((ok,ng)=>{const p=new Peer(id,window.__peerOpt||{debug:0}),t=setTimeout(()=>{p.destroy();ng({code:'timeout'})},12000);p.once('open',()=>{clearTimeout(t);ok(p)});p.on('error',e=>{clearTimeout(t);if(!p.open)p.destroy();ng({code:e.type})})});
+ async function join(name,create){await load();const base='mach30-'+ver()+'-'+name.replace(/[^a-z0-9]/g,'');let peer=null,slot=0;
+  for(;slot<MAX&&!peer;slot++)try{peer=await seat(base+'-'+slot)}catch(e){if(e.code!='unavailable-id')throw e;if(create)throw{code:'taken'}}if(!peer)throw{code:'full'};slot--;
+  const me=peer.id,conns=new Map(),info=new Map(),lost=new Map(),trying=new Map(),okId=id=>id!=me&&id.startsWith(base+'-')&&/^[0-7]$/.test(id.slice(base.length+1));let mine={},seq=0,hs=[],snap=[],closed=false,dirty=false,warn=null;
+  const upd=()=>{snap=[Object.freeze({peer:me,isMe:true,sameTab:true,kind:'viewer',presence:{...mine},updatedAt:Date.now()}),...info.values()];for(const h of hs)h({peers:snap})};
+  const send=()=>{if(closed)return;const m={q:++seq,p:mine};for(const s of conns.values()){const c=[...s].find(c=>c.open);if(c&&!(c.dataChannel?.bufferedAmount>65536))try{c.send(m)}catch(e){}}};
+  const drop=(id,c)=>{const s=conns.get(id);if(s){s.delete(c);if(s.size)return;conns.delete(id)}if(info.delete(id)){lost.set(id,Date.now());upd()}};
+  const add=c=>{const id=c.peer;if(closed||!okId(id)){c.close();return}
+   c.on('open',()=>{trying.delete(id);lost.delete(id);if(!conns.has(id))conns.set(id,new Set());conns.get(id).add(c);try{c.send({q:++seq,p:mine})}catch(e){}});
+   c.on('data',m=>{if(closed||!m||typeof m!='object')return;if(m.bye){for(const x of[...(conns.get(id)||[])])x.close();conns.delete(id);if(info.delete(id))upd();lost.delete(id);return}
+    const o=info.get(id);if(typeof m.q!='number'||!m.p||typeof m.p!='object'||Array.isArray(m.p)||o&&m.q<=o.q)return;info.set(id,Object.freeze({peer:id,isMe:false,sameTab:false,kind:'viewer',presence:m.p,updatedAt:Date.now(),q:m.q}));upd()});
+   c.on('close',()=>drop(id,c));c.on('error',()=>{if(!c.open)drop(id,c)})};
+  const dial=id=>{if(closed||peer.disconnected||conns.has(id))return;trying.set(id,Date.now());const c=peer.connect(id,{serialization:'json',reliable:false});if(c)add(c)};
+  peer.on('connection',add);peer.on('error',e=>{if(e.type=='peer-unavailable'){const id=String(e.message).split(' ').pop();trying.delete(id)}});peer.on('disconnected',()=>setTimeout(()=>{if(!closed&&!peer.destroyed&&peer.disconnected)try{peer.reconnect()}catch(e){}},1500));
+  for(let i=0;i<MAX;i++)if(i!=slot)dial(base+'-'+i);
+  const t1=setInterval(()=>{if(dirty){dirty=false;send()}},33),t2=setInterval(()=>{send();const n=Date.now();
+   for(const[id,o]of info)if(n-o.updatedAt>9000){for(const c of[...(conns.get(id)||[])])c.close();conns.delete(id);info.delete(id);lost.set(id,n);upd()} // 黙って消えた人
+   for(const[id,t]of lost){if(n-t>60000)lost.delete(id);else if(!(n-(trying.get(id)||0)<5000))dial(id)}
+   for(const[id,t]of trying)if(n-t>12000&&!conns.has(id)){trying.delete(id);if(!lost.has(id)&&warn)warn()}},800);
+  const bye=()=>{for(const s of conns.values())for(const c of s)try{c.send({bye:1})}catch(e){}};addEventListener('pagehide',bye);upd();
+  await new Promise(r=>setTimeout(r,900)); // 先にいる人が見えるまで少し待つ
+  return{name,p2p:true,peers:()=>snap,presence:async p=>{for(const k in p)if(p[k]===null)delete mine[k];else mine[k]=p[k];upd_();dirty=true},onPeers:h=>{hs.push(h);Promise.resolve().then(upd);return()=>{hs=hs.filter(x=>x!=h)}},onFail:f=>{warn=f},leave:async()=>{bye();closed=true;hs=[];clearInterval(t1);clearInterval(t2);removeEventListener('pagehide',bye);setTimeout(()=>peer.destroy(),250)}};
+  function upd_(){snap=[Object.freeze({peer:me,isMe:true,sameTab:true,kind:'viewer',presence:{...mine},updatedAt:Date.now()}),...info.values()]}}
+ return{join,p2p:true}})();
+NET.ready=(async()=>{try{NET.api=window.claude?.use?await window.claude.use('room'):window.RTCPeerConnection?P2P:null}catch(e){NET.api=null}lobby()})();
+const newCode=()=>String(1000+Math.floor(R01()*9000));
 const peers=()=>NET.room?NET.room.peers().filter(p=>p.kind!='agent'&&p.presence&&p.presence.rm===NET.code&&typeof p.presence.j=='number'):[];
 const alive=p=>!NET.on||p.sameTab||Date.now()-p.updatedAt<4000;
 const put=o=>NET.room&&NET.room.presence(o).catch(()=>{});
-async function joinRoom(code){NET.msg='接続中…';lobby();await NET.ready;if(!NET.api){NET.msg='この開き方では接続できません。Claudeにログインした状態で、共有されたページを開いてください。';lobby();return}
- try{NET.room=await NET.api.join('mach-'+code)}catch(e){if(e&&e.code=='not_permitted')NET.room=NET.api;else{NET.msg='部屋に入れませんでした。少し待ってからもう一度試してください。';lobby();return}}
+async function joinRoom(code,create,n=0){if(NET.busy)return;NET.busy=true;try{await joinRoom_(code,create,n)}finally{NET.busy=false}}
+async function joinRoom_(code,create,n){NET.msg='接続中…';lobby();await NET.ready;if(!NET.api){NET.msg='この開き方では接続できません。Claudeにログインした状態で、共有されたページを開いてください。';lobby();return}
+ try{NET.room=await NET.api.join(NET.api.p2p?code:'mach-'+code,create)}catch(e){const k=e&&e.code;if(k=='not_permitted')NET.room=NET.api;else if(k=='taken'&&n<5)return joinRoom_(newCode(),true,n+1);else{NET.msg=k=='full'?'この部屋は満員です（8人まで）。':k=='lib'?'通信用のファイルを読みこめませんでした。ネット接続を確かめてください。':'部屋に入れませんでした。少し待ってからもう一度試してください。';lobby();return}}
+ if(NET.room.onFail)NET.room.onFail(()=>{NET.msg='部屋の人と直接つながりませんでした。学校や会社の回線では通信が止められることがあります。別の回線（スマホの回線など）で試してください。';lobby()});
  NET.prev=null;NET.code=code;NET.j=NET.jt=Date.now();NET.msg='';NET.go=0;put({rm:code,j:NET.j,jt:NET.jt,n:nick(S.nick),mc:S.mc,go:null,c:null,cp:null,r:null});NET.off=NET.room.onPeers(recv,()=>{NET.msg='接続が切れました。';leaveRoom()});recv()}
 function leaveRoom(){if(NET.off)NET.off();NET.off=null;const r=NET.room;NET.room=null;if(r){if(r.leave)r.leave().catch(()=>{});else r.presence({rm:null,c:null,cp:null,go:null,r:null,j:null}).catch(()=>{})}NET.on=false;NET.code='';for(const c of cars){c.net=0;c.hum=0;c.nk=''}lobby()}
 function recv(){if(!NET.room)return;const ps=peers().sort((a,b)=>a.presence.j-b.presence.j||(a.peer<b.peer?-1:1)),mine=ps.find(p=>p.sameTab);if(mine)NET.me=mine.peer;const h=ps.find(alive);NET.host=h?h.peer:'';NET.ps=ps;
@@ -1144,11 +1178,11 @@ function netPause(){NET.panel=true;$('end').hidden=false;$('e3').hidden=true;$('
 /* ロビー画面 */
 function toLobby(){A.init();if(S.course>=AUTO)S.course=0;A.play=false;st.gp=st.rv=null;st.s='lobby';cur=S.un.includes(S.mc)?S.mc:S.un[0];S.mc=cur;show(0,0,0);$('lob').hidden=false;$('nk').value=S.nick||'';stage([[S.mc,0]]);recv();lobby()}
 function lobMc(d){const u=S.un,i=(u.indexOf(S.mc)+d+u.length)%u.length;S.mc=cur=u[i];persist();stage([[S.mc,0]]);put({mc:S.mc});lobby()}
-function lobby(){if(typeof st=='undefined'||st.s!='lobby')return;const inn=!!NET.room;$('l1').hidden=inn;$('l2').hidden=!inn;$('lm').textContent=NET.msg||'';$('lmn').textContent=MACHINES[S.mc][0];if(!inn)return;$('lc').textContent=NET.code;const ps=NET.ps||[],host=NET.host==NET.me,L=$('ll');L.innerHTML='';
+function lobby(){if(typeof st=='undefined'||st.s!='lobby')return;const inn=!!NET.room;$('l1').hidden=inn;$('l2').hidden=!inn;$('lm').textContent=NET.msg||'';$('lmn').textContent=MACHINES[S.mc][0];if(!inn)return;$('lc').textContent=NET.code;$('li').hidden=!NET.room.p2p;const ps=NET.ps||[],host=NET.host==NET.me,L=$('ll');L.innerHTML='';
  ps.slice(0,8).forEach(p=>{const d=document.createElement('div'),a=document.createElement('span'),b=document.createElement('span');a.textContent=nick(p.presence.n)+(p.sameTab?'（あなた）':'');b.textContent=(p.peer==NET.host?'ホスト　':'')+(p.presence.r?'レース中':MACHINES[num(p.presence.mc,0,N-1)|0][0]);if(p.sameTab)d.className='me';d.append(a,b);L.append(d)});
  $('lh').hidden=!host;const busy=ps.some(p=>p.presence.r&&!p.sameTab);$('lg').disabled=!host||busy;$('lg').textContent=!host?'ホストの開始を待っています':busy?'レース中の人を待っています':ps.length<2?'1人で開始':ps.slice(0,8).length+'人で開始';
  if(host&&$('lh').dataset.k!=S.course+'-'+S.diff){$('lh').dataset.k=S.course+'-'+S.diff;const L_=$('lk');L_.innerHTML='';CUPS.forEach((q,i)=>{const ids=q.duel?(sam()?[DUEL]:[]):q.c;if(!ids?.length)return;const g=document.createElement('optgroup');g.label=q.n;for(const k of ids){const o=document.createElement('option');o.value=k;o.textContent=COURSES[k].name;o.selected=k==S.course;g.append(o)}L_.append(g)});L_.onchange=()=>{S.course=+L_.value;persist();lobby()};seg('ld',['CPU やさしい','ふつう','むずかしい',...(sam()?['鬼']:[])],'diff',lobby)}}
-{const nm=()=>{S.nick=nick($('nk').value);persist()};$('lmk').onclick=()=>{nm();joinRoom(String(1000+Math.floor(R01()*9000)))};$('ljn').onclick=()=>{nm();const c=$('cd').value.normalize('NFKC').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,12);if(c)joinRoom(c);else{NET.msg='合言葉を入れてください（英数字）。';lobby()}};$('cd').onkeydown=e=>{if(e.key=='Enter')$('ljn').click()};$('lp').onclick=()=>lobMc(-1);$('ln').onclick=()=>lobMc(1);$('lg').onclick=hostStart;$('lb').onclick=()=>{if(NET.room)leaveRoom();else toMenu()};$('net').onclick=toLobby}
+{const nm=()=>{S.nick=nick($('nk').value);persist()};$('lmk').onclick=()=>{nm();joinRoom(newCode(),true)};$('ljn').onclick=()=>{nm();const c=$('cd').value.normalize('NFKC').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,12);if(c)joinRoom(c);else{NET.msg='合言葉を入れてください（英数字）。';lobby()}};$('cd').onkeydown=e=>{if(e.key=='Enter')$('ljn').click()};$('lp').onclick=()=>lobMc(-1);$('ln').onclick=()=>lobMc(1);$('lg').onclick=hostStart;$('li').onclick=async()=>{const u=location.href.split('#')[0]+'#room='+NET.code,b=$('li');try{if(touch&&navigator.share)await navigator.share({title:'マッハサーティ',text:'ネット対戦しよう！ 合言葉 '+NET.code,url:u});else{await navigator.clipboard.writeText(u);b.textContent='コピーしました';setTimeout(()=>{b.textContent=il},1600)}}catch(e){if(e?.name!='AbortError')prompt('このリンクを送ってください',u)}};const il=touch&&navigator.share?'招待リンクを送る':'招待リンクをコピー';$('li').textContent=il;$('lb').onclick=()=>{if(NET.room)leaveRoom();else toMenu()};$('net').onclick=toLobby}
 
 /* ===== リプレイ：全機の動きを毎秒20回記録し、コース脇に据えたカメラで中継する ===== */
 const REC={n:0,dt:.05,F:6,buf:null,next:0,ev:[]},RP={t:0,sp:1,play:true,mode:0,tg:0,cam:null,aim:V(),z:20,ci:-1,cut:0,dead:null};
@@ -1203,7 +1237,7 @@ let last=0;function loop_(t){NET.tick=t;requestAnimationFrame(loop_);if(window._
  if(NET.on&&(st.s=='race'||st.s=='end'))netSend(dt);
  if(st.s=='race'){const n=Math.max(1,Math.ceil(dt/.0167));for(let i=0;i<n&&st.s=='race';i++)sim(dt/n);A.eng(me.dead?0:me.v,me.boost>0?1:0,!me.dead);A.music();hud(dt)}
  if(st.s=='select'||st.s=='vs'||st.s=='lobby'||st.s=='unl')garage(dt);else if(st.s=='replay'){replay(dt);ren.render(scene,cam)}else if(st.s!='pause'){draw(st.s=='end'?0:dt);ren.render(scene,cam)}}
-size();addEventListener('resize',size);buildWorld(S.course);grid();lab();CL.init();requestAnimationFrame(loop_);
+size();addEventListener('resize',size);buildWorld(S.course);grid();lab();CL.init();{const m=/^#room=([a-z0-9]{1,12})$/.exec(location.hash);if(m){toLobby();$('cd').value=m[1];NET.msg='招待された部屋の合言葉を入れておきました。名前を入れて「入る」を押してください。';lobby()}}requestAnimationFrame(loop_);
 window.__m={CL,persist,GIM,CUPS,COURSES,genCourse,autoCup,load,reveal,challenge,menuUI,toMenu,ally,REC,RP,repOpen,repSeek,repClose,repTarget,replay,placeCams,think,get F(){return F},NET,toLobby,simAI(dt){me.ai=1;const o=st.fin;st.s='race';sim(dt);st.fin=0;st.s='race'},toSelect,enter,garage,results,S,st,cars,K,hitK,get me(){return me},get T(){return T},sim,draw,hud,buildWorld,grid,run,begin,think,frame,mk,render:()=>ren.render(scene,cam),info:()=>ren.info.render,A};
 }
 </script></body></html>
