@@ -139,7 +139,7 @@ h1{font-size:clamp(34px,7cqw,52px);line-height:1.05;margin:0 0 4px;color:var(--y
 #sel{grid-template-columns:minmax(0,1fr) minmax(0,430px);align-items:end;padding:20px 24px;gap:20px}
 #sel h2,#vs h2{font-size:clamp(24px,4.4cqw,40px);line-height:1.05;margin:0;color:var(--y);text-shadow:3px 3px 0 var(--r)}
 #sel h2{position:absolute;left:24px;top:18px}
-#mi{max-width:400px}
+#mi{max-width:400px}#cash{position:absolute;right:24px;top:18px;font-size:18px;line-height:1.5}#cash b,.cr b{color:var(--y)}#pr{font-size:14px;line-height:1.5;margin:-4px 0 8px}#pr:empty{display:none}.cr{font-size:16px;flex-basis:100%}.cr i{font-style:normal}.ls .cr{flex-basis:auto;font-size:13px}.ls .cr i,.low .rr svg{display:none}.ls #cash{top:9px;right:var(--sr);font-size:15px}#gr .af::after{content:'買';position:absolute;right:3px;bottom:3px;background:var(--y);color:#2a0f45;font-size:12px;line-height:1.45;padding:0 4px}#go2.buy:not(:disabled){background:var(--y);color:#2a0f45}#rmm.af{outline:3px solid var(--y);outline-offset:-3px}
 #no{font-size:18px;color:var(--c)}
 #mn{font-size:clamp(26px,3.6cqw,40px);line-height:1.1;margin-bottom:8px}
 #gr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:12px}
@@ -159,9 +159,9 @@ h1{font-size:clamp(34px,7cqw,52px);line-height:1.05;margin:0 0 4px;color:var(--y
 .ls #sel,.ls #lob,.ls #vs,.ls #unl{padding-left:max(16px,var(--sl))!important;padding-right:max(16px,var(--sr))!important}.ls #gr button{min-height:36px}.ls .go{min-height:50px;font-size:19px}.ls #vs h2,.ls #unl h2{top:10px}.ls #vp{top:48px;font-size:13px}.ls #vs .nm{margin-bottom:10px;font-size:22px}
 @container (max-height:480px){#sel{padding:12px 16px;grid-template-columns:minmax(0,1fr) minmax(0,400px)}#sel h2{top:10px}#gr{gap:4px;margin-bottom:8px}#gr button{aspect-ratio:16/9}}
 </style>
-<div id="sel" class="panel" hidden><h2 class="big">マシン選択</h2>
+<div id="sel" class="panel" hidden><h2 class="big">マシン選択</h2><div id="cash"></div>
  <div id="mi"><div id="no" class="big"></div><div id="mn" class="big"></div><div id="st"></div></div>
- <div><div id="gr"></div><div class="row"><button id="go2" class="go big" style="width:auto"></button><button id="bk" class="alt" style="flex:0 0 110px">戻る</button></div></div></div>
+ <div><div id="gr"></div><div id="pr"></div><div class="row"><button id="go2" class="go big" style="width:auto"></button><button id="bk" class="alt" style="flex:0 0 110px">戻る</button></div></div></div>
 <style>
 #lob{grid-template-columns:minmax(0,1fr) minmax(0,460px);align-items:end;padding:20px 24px;gap:20px}
 #lob h2{position:absolute;left:24px;top:18px;font-size:clamp(24px,4.4cqw,40px);line-height:1.05;margin:0;color:var(--y);text-shadow:3px 3px 0 var(--r)}
@@ -456,17 +456,18 @@ function surf(f,x,h,p,nr,rt){const a=x*f.c;let ox=x,oy=0;if(Math.abs(f.c)>1e-4){
 let ren;try{ren=new THREE.WebGLRenderer({canvas:$('gl'),antialias:false,powerPreference:'high-performance'})}catch(e){$('err').hidden=false;$('err').textContent='このブラウザでは3D表示（WebGL）が使えません。';throw e}
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(72,1,.8,6000);
 const save=(()=>{try{return JSON.parse(localStorage.mach30||'{}')}catch(e){return{}}})();
-const S={mode:save.mode||0,course:save.course||0,mc:save.mc||0,diff:save.od??save.diff??1,res:save.res||0,view:0,best:save.best||{},un:save.un||[0,1,2,3,4],nick:save.nick||'',ln:save.ln??1,cup:save.cup||0,el:{r:1500,n:0,w:0,p:0,hi:0,h:[],...(save.el||{})},hc:save.hc||{},rk:save.rk||{}};if(!S.un.includes(S.mc))S.mc=S.un[0];
-const dl=()=>S.mode==1&&S.cup==5,open_=i=>S.un.includes(i)&&!(i==29&&dl()),sam=()=>S.un.includes(29),allHC=()=>[0,1,2,3,4].every(i=>S.hc[i]),cupOpen=i=>i<5||(i==5?allHC()||sam():sam()),DD=()=>Math.min(S.diff,2);
+const S={mode:save.mode||0,course:save.course||0,mc:save.mc||0,diff:save.od??save.diff??1,res:save.res||0,view:0,best:save.best||{},un:save.un||[0,1,2,3,4],nick:save.nick||'',ln:save.ln??1,cup:save.cup||0,el:{r:1500,n:0,w:0,p:0,hi:0,h:[],...(save.el||{})},hc:save.hc||{},rk:save.rk||{},ce:Math.max(0,save.ce|0),bt:{...(save.bt||{})}};if(!S.un.includes(S.mc))S.mc=S.un[0];
+const dl=()=>S.mode==1&&S.cup==5,open_=i=>S.un.includes(i)&&!(i==29&&dl()),sam=()=>S.un.includes(29),lack=()=>MACHINES.map((_,i)=>i).filter(i=>i!=29&&!S.un.includes(i)),cupOpen=i=>i<5||(i==5?!lack().length||sam():sam()),DD=()=>Math.min(S.diff,2);
 if(S.course>DUEL||S.course==DUEL&&!sam())S.course=0;if(!cupOpen(S.cup))S.cup=0;S.diff=clamp(S.diff|0,0,sam()?3:2);
 const bk=c=>(+c?'v9':'v8')+c;
 const persist=()=>{try{localStorage.mach30=JSON.stringify(S)}catch(e){}CL.push()};
 /* セーブ：ブラウザの中に加えて、本人だけが読めるアカウント側の保存場所にも置く。
    解放・制覇・記録は増える方向にしか変わらないので、両方を合わせれば食い違っても失われない */
 const CL={doc:null,ready:false,last:'',t:0,msg:'この端末のブラウザのみ',
- pack(){const so=o=>Object.fromEntries(Object.entries(o).sort(([a],[b])=>a<b?-1:1));return JSON.stringify({un:[...S.un].sort((a,b)=>a-b),hc:so(S.hc),rk:so(S.rk),best:so(S.best),el:S.el})},
+ pack(){const so=o=>Object.fromEntries(Object.entries(o).sort(([a],[b])=>a<b?-1:1));return JSON.stringify({un:[...S.un].sort((a,b)=>a-b),hc:so(S.hc),rk:so(S.rk),best:so(S.best),el:S.el,ce:S.ce,bt:so(S.bt)})},
  merge(j){let d;try{d=JSON.parse(j)}catch(e){return}if(!d||typeof d!='object')return;for(const i of Array.isArray(d.un)?d.un:[])if(Number.isInteger(i)&&i>=0&&i<N&&!S.un.includes(i))S.un.push(i);for(const k in d.hc||{})if(/^[0-4]$/.test(k)&&d.hc[k])S.hc[k]=1;
   {const e=d.el,ok=v=>typeof v=='number'&&isFinite(v);if(e&&ok(e.r)&&ok(e.n)&&e.n>S.el.n)S.el={r:Math.round(clamp(e.r,100,5000)),n:e.n|0,w:e.w|0,p:e.p|0,hi:e.hi|0,h:Array.isArray(e.h)?e.h.filter(ok).slice(-30):[]}} // レートは、たくさん走った方を採用
+  if(Number.isInteger(d.ce)&&d.ce>S.ce&&d.ce<1e9)S.ce=d.ce;for(const k in d.bt||{})if(/^([5-9]|1\d|2[0-8])$/.test(k)&&Number.isInteger(d.bt[k])&&d.bt[k]>=0&&!(k in S.bt))S.bt[k]=d.bt[k];
   for(const[a,b,re]of[[S.rk,d.rk,/^[0-7]-[0-3]$/],[S.best,d.best,/^v[89]\d+$/]])for(const k in b||{}){const v=+b[k];if(re.test(k)&&v>0&&isFinite(v)&&!(a[k]<=v))a[k]=v}
   try{localStorage.mach30=JSON.stringify(S)}catch(e){}},
  show(m){this.msg=m;const e=$('sv');if(e)e.textContent='セーブ：'+m},
@@ -1070,14 +1071,20 @@ function hud(dt){labels(dt);set($('pn'),me.dead?'-':me.rank);const al=cars.filte
 
 /* ===== メニューと結果 ===== */
 const seg=(id,a,key,cb)=>{const e=$(id),r=()=>{e.innerHTML='';a.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',S[key]==i);b.onclick=()=>{S[key]=i;persist();r();cb&&cb()};e.append(b)})};r();return r};
-const showM=()=>{const i=S.mc=cur,m=MACHINES[i],ok=open_(i);$('no').textContent='No.'+String(i+1).padStart(2,'0');$('mn').textContent=ok?m[0]:'？？？';$('st').innerHTML=['ガード','ブースト','グリップ'].map((n,k)=>`<span>${n}</span><i style="--v:${ok?m[4+k]*20:0}%"></i>`).join('');$('go2').disabled=!ok;$('go2').textContent=!ok?(i==29&&sam()?'決戦では使えない':i==29?'最終決戦に勝つと解放':CUPS.find(c=>c.u?.includes(i)).n+'を制覇で解放'):'この機体で出場';document.querySelectorAll('#gr button').forEach((b,k)=>b.setAttribute('aria-pressed',k==i));stage([[i,!ok]])};
+/* ===== クレジット（CR）：レート戦の賞金。まだ持っていない機体を買える ===== */
+const PRICE=[1500,2000,2500,3000,4000],cupOf=i=>CUPS.findIndex(c=>c.u?.includes(i)),price=i=>PRICE[cupOf(i)],cash=()=>Math.max(0,S.ce-Object.values(S.bt).reduce((a,b)=>a+b,0)),cr=n=>n.toLocaleString('en-US')+' CR',canBuy=()=>lack().some(i=>price(i)<=cash());
+/* 順位の賞金（1位1000、2位800、3位700、4位600から30位150まで）に段位の倍率をかけ、命中1回ごとに15（15回まで）を足す */
+const prize=(rk,r,hit)=>{const p=rk<4?[1000,800,700][rk-1]:600-(rk-4)*450/26,t=1+.1*TIER.indexOf(tier(r));return[Math.round(p*t/10)*10,Math.min(hit,15)*15]};
+let ask=-1;function buy(){const i=cur;if(i==29||S.un.includes(i)||price(i)>cash())return;if(ask!=i){ask=i;showM();return}ask=-1;S.bt[i]=price(i);S.un.push(i);persist();const last=!lack().length&&!sam();reveal([i],last?()=>{leaveRated();challenge()}:()=>{cur=i;toSelect()},last?'':'マシン選択へ')}
+const showM=()=>{const i=cur,m=MACHINES[i],own=S.un.includes(i),ok=own||i!=29;if(ask!=i)ask=-1;if(own)S.mc=i;const need=price(i)-cash();
+ $('cash').innerHTML=lack().length?`所持 <b>${cr(cash())}</b>`:'';$('pr').textContent=own||i==29?'':`${cr(price(i))}　または${CUPS[cupOf(i)].n}を「むずかしい」以上で制覇`;$('go2').classList.toggle('buy',!own&&i!=29);$('no').textContent='No.'+String(i+1).padStart(2,'0');$('mn').textContent=ok?m[0]:'？？？';$('st').innerHTML=['ガード','ブースト','グリップ'].map((n,k)=>`<span>${n}</span><i style="--v:${ok?m[4+k]*20:0}%"></i>`).join('');$('go2').disabled=own?!open_(i):i==29||need>0;$('go2').textContent=own?(open_(i)?'この機体で出場':'決戦では使えない'):i==29?(lack().length?`ほかの29台をそろえると挑める（あと${lack().length}台）`:'最終決戦に勝つと手に入る'):need>0?`あと ${cr(need)}`:ask==i?`本当に買う？　残り ${cr(-need)}`:`${cr(price(i))} で買う`;document.querySelectorAll('#gr button').forEach((b,k)=>b.setAttribute('aria-pressed',k==i));stage([[i,!ok]])};
 /* メニュー：杯をえらぶ → 1レースならコースを、グランプリなら内容を表示 */
-let cupMsg='';function menuUI(){const gp=S.mode==1,C=$('cup'),K_=$('course');C.innerHTML=K_.innerHTML='';if(S.mode==2){const e=S.el;C.hidden=K_.hidden=$('diff').hidden=true;$('ci').innerHTML=`<span class="mr"><span class="big">${e.r}</span> ${TN(e.r)}</span><br>${e.n?`${e.n}戦　優勝${e.w}回　表彰台${e.p}回${e.n>=10?'　最高'+e.hi:`　認定中 ${e.n}/10`}`:'最初の10戦は認定戦で、レートが大きく動く。'}<br>コースは毎回ランダム、終わりなし。レートの近い相手が集まり、順位でレートが上下する。相手は全員CPU。`;return}C.hidden=false;
+let cupMsg='';function menuUI(){const gp=S.mode==1,C=$('cup'),K_=$('course');C.innerHTML=K_.innerHTML='';if(S.mode==2){const e=S.el;C.hidden=K_.hidden=$('diff').hidden=true;$('ci').innerHTML=`<span class="mr"><span class="big">${e.r}</span> ${TN(e.r)}</span><br>${e.n?`${e.n}戦　優勝${e.w}回　表彰台${e.p}回${e.n>=10?'　最高'+e.hi:`　認定中 ${e.n}/10`}`:'最初の10戦は認定戦で、レートが大きく動く。'}<br>コースは毎回ランダム、終わりなし。レートの近い相手が集まり、順位でレートが上下する。相手は全員CPU。${lack().length?`<br>賞金で機体が買える。所持 <b style="color:var(--y)">${cr(cash())}</b>`:''}`;return}C.hidden=false;
  const list=gp?[0,1,2,3,4,5,6,7]:sam()?[0,1,2,3,4,5]:[0,1,2,3,4];if(!list.includes(S.cup)||!cupOpen(S.cup))S.cup=0;if(!gp){const o=S.course==DUEL?5:CUPS.findIndex(c=>c.c?.includes(S.course));if(o>=0)S.cup=o}
  for(const i of list){const c=CUPS[i],ok=cupOpen(i),b=document.createElement('button'),z=document.createElement('small'),rk=S.rk[i+'-'+S.diff];b.textContent=ok?c.n:'？？？';z.textContent=!gp||!ok?'':i==5?(sam()?'勝利':'挑戦者求む'):S.hc[i]?'制覇':rk?`最高 ${rk}位`:'';if(gp)b.append(z);b.setAttribute('aria-pressed',S.cup==i);if(!ok)b.className='no';
-  b.onclick=()=>{if(!ok){cupMsg=i==5?'5つの杯をすべて「むずかしい」以上で制覇すると開く。':'ラストサムライを手に入れると開く。';$('ci').textContent=cupMsg;return}S.cup=i;if(!gp||c.c)pickC(c.duel?DUEL:c.c?c.c[0]:S.course);else if(c.duel)pickC(S.course);persist();menuUI()};C.append(b)}
+  b.onclick=()=>{if(!ok){cupMsg=i==5?`ラストサムライ以外の29台をそろえると挑める（あと${lack().length}台）。グランプリの制覇か、レート戦の賞金で手に入る。`:'ラストサムライを手に入れると開く。';$('ci').textContent=cupMsg;return}S.cup=i;if(!gp||c.c)pickC(c.duel?DUEL:c.c?c.c[0]:S.course);else if(c.duel)pickC(S.course);persist();menuUI()};C.append(b)}
  const c=CUPS[S.cup];K_.hidden=gp;if(!gp)for(const i of c.duel?[DUEL]:c.c){const b=document.createElement('button');b.textContent=COURSES[i].name;b.setAttribute('aria-pressed',i==S.course);b.onclick=()=>{pickC(i);persist();menuUI()};K_.append(b)}
- $('ci').textContent=!gp?`${COURSES[S.course].note}。名物：${GIM[S.course]?.t||''}`:c.duel?'ラストサムライと1対1。勝てば機体が手に入る。':c.rnd?'全コースから4つを抽選。':c.gen?'走るたびに新しいコースが生まれる。同じコースは二度とない。':c.c.map(i=>COURSES[i].name).join('、')+'。'+(S.hc[S.cup]?'':`「むずかしい」${sam()?'以上':''}で総合優勝すると${c.u.length}台を解放。`);
+ $('ci').textContent=!gp?`${COURSES[S.course].note}。名物：${GIM[S.course]?.t||''}`:c.duel?'ラストサムライと1対1。勝てば機体が手に入る。':c.rnd?'全コースから4つを抽選。':c.gen?'走るたびに新しいコースが生まれる。同じコースは二度とない。':c.c.map(i=>COURSES[i].name).join('、')+'。'+(S.hc[S.cup]||!c.u.some(i=>!S.un.includes(i))?'':`「むずかしい」${sam()?'以上':''}で総合優勝すると${c.u.filter(i=>!S.un.includes(i)).length}台を解放。`);
  $('diff').hidden=gp&&!!c.duel;seg('diff',['やさしい','ふつう','むずかしい',...(sam()?['鬼']:[])],'diff',menuUI)}
 function pickC(i){if(i!=S.course){S.course=i;buildWorld(i);grid()}}
 const lab=menuUI;
@@ -1090,9 +1097,9 @@ let gT=0;function garage(dt){gT+=dt;G2.bt.offset.x=gT*.05;const w=VW,h=VH,pt=h>w
  else{const d=pt?30:clamp(34/gc.aspect,17,30);show3.forEach((o,k)=>{const e=1-Math.exp(-gT*4),sd=k?1:-1;o.position.set(pt?0:sd*(6.4+(1-e)*22),pt?(k?-5.2:4.6):0,0);if(pt)o.position.x=sd*(1-e)*22;o.rotation.y=-sd*.55+Math.sin(gT*.8+k)*.12;o.b.position.y=.25+Math.sin(gT*2+k)*.12});gc.position.set(0,d*.3,d);gc.lookAt(0,pt?-1:.2,0)}
  gc.updateProjectionMatrix();ren.render(G2,gc)}
 function thumbs(){const R=ren.domElement,sv=[R.width,R.height],sc=new THREE.Scene(),cm=new THREE.PerspectiveCamera(30,4/3,.1,100);cm.position.set(8,6.5,12);cm.lookAt(0,.7,.4);const l=gk.clone();sc.add(l,new THREE.HemisphereLight(0xffffff,0x9080c0,.8));ren.setSize(96,72,false);
- MACHINES.forEach((m,i)=>{const ok=open_(i),b=body(i,!ok),bt=document.createElement('button'),c=document.createElement('canvas'),n=document.createElement('span');sc.add(b);sc.background=new THREE.Color(ok?0x4a2a86:0x1c1038);ren.render(sc,cm);c.width=96;c.height=72;c.getContext('2d').drawImage(R,0,0);sc.remove(b);n.textContent=i+1;bt.append(c,n);bt.className=ok?'':'lk';bt.setAttribute('aria-label',ok?m[0]:'No.'+(i+1)+' 未解放');bt.onclick=()=>{cur=i;showM()};bt.ondblclick=()=>open_(i)&&enter();$('gr').append(bt)});ren.setSize(sv[0],sv[1],false)}
+ MACHINES.forEach((m,i)=>{const ok=open_(i),b=body(i,!ok),bt=document.createElement('button'),c=document.createElement('canvas'),n=document.createElement('span');sc.add(b);sc.background=new THREE.Color(ok?0x4a2a86:0x1c1038);ren.render(sc,cm);c.width=96;c.height=72;c.getContext('2d').drawImage(R,0,0);sc.remove(b);n.textContent=i+1;bt.append(c,n);bt.className=ok?'':'lk';bt.setAttribute('aria-label',i==29&&!ok?'No.30 未入手':m[0]+(ok?'':'　未入手'));if(!S.un.includes(i)&&i!=29&&price(i)<=cash())bt.classList.add('af');bt.onclick=()=>{cur=i;showM()};bt.ondblclick=()=>open_(i)&&enter();$('gr').append(bt)});ren.setSize(sv[0],sv[1],false)}
 let cur=S.mc;
-function toSelect(){A.init();if(!open_(cur))cur=0;st.s='select';$('gr').innerHTML='';thumbs();show(0,0,0);$('sel').hidden=false;$('menu').scrollTop=0;showM();if(!$('sel').contains(document.activeElement))document.activeElement?.blur()}
+function toSelect(){A.init();ask=-1;if(!open_(cur))cur=open_(S.mc)?S.mc:0;st.s='select';$('gr').innerHTML='';thumbs();show(0,0,0);$('sel').hidden=false;$('menu').scrollTop=0;showM();if(!$('sel').contains(document.activeElement))document.activeElement?.blur()}
 const pick=d=>{cur=clamp(cur+d,0,N-1);showM()};
 function enter(){if(!open_(cur))return;S.mc=cur;persist();begin()}
 /* 自動生成杯：4戦ぶんを作る。後のレースほど難しい */
@@ -1113,18 +1120,18 @@ function results(){if(RM&&!NET.on)return ratedEnd();if(NET.on){rank();NET.prev=s
  let L=st.order.map((c,i)=>row(i+1,c,c.dead?'リタイア':c.fin?fmt(c.time):'走行中')).slice(0,st.du?2:N);$('e1').textContent='もう一度走る';act=run;
  if(st.gp){const g=st.gp;st.order.forEach((c,i)=>{if(!c.dead)g.p[c.id]+=i==0?100:Math.max(0,96-i*3)});const win=st.rv.dead||me.rank<st.rv.rank;win?g.w++:g.l++;const o=[...cars].sort((a,b)=>g.p[b.id]-g.p[a.id]);L=o.map((c,i)=>row(i+1,c,g.p[c.id]+'点'));const r=o.indexOf(me)+1;
   $('es').textContent+=g.duel?'':`。総合${r}位。ライバル「${st.rv.m[0]}」に${win?'勝利':'敗北'}、ここまで${g.w}勝${g.l}敗`;g.r++;if(g.duel){}else if(g.r<g.c.length){$('e1').textContent=`第${g.r+1}戦へ`;act=()=>{load(g.r);run()}}else{$('eh').textContent=r==1?'グランプリ総合優勝':`グランプリ総合${r}位`;{const q=g.p[me.id]-g.p[st.rv.id];$('es').textContent+=`。最終対決は${q>0?`${q}点差でライバルに勝利`:q<0?`${-q}点差でライバルに敗北`:'ライバルと同点'}`}$('e1').textContent='もう一度グランプリ';act=begin;
-   const k=g.cup+'-'+S.diff;S.rk[k]=Math.min(S.rk[k]||99,r);if(r==1&&S.diff>=2&&g.cup<5&&!S.hc[g.cup]){S.hc[g.cup]=1;const nw=CUPS[g.cup].u.filter(i=>!S.un.includes(i));S.un.push(...nw);const all=allHC();$('es').textContent+=`。${nw.length}台の機体を解放`;$('e1').textContent='解放した機体を見る';$('e2').hidden=true;act=()=>reveal(nw,all&&!sam()?challenge:toMenu)}persist()}}
+   const k=g.cup+'-'+S.diff;S.rk[k]=Math.min(S.rk[k]||99,r);if(r==1&&S.diff>=2&&g.cup<5&&!S.hc[g.cup]){S.hc[g.cup]=1;const nw=CUPS[g.cup].u.filter(i=>!S.un.includes(i));S.un.push(...nw);if(nw.length){const all=!lack().length;$('es').textContent+=`。${nw.length}台の機体を解放`;$('e1').textContent='解放した機体を見る';$('e2').hidden=true;act=()=>reveal(nw,all&&!sam()?challenge:toMenu)}else $('es').textContent+=`。${CUPS[g.cup].n}を制覇`}persist()}}
  if(st.du){const w=me.fin&&me.rank==1;$('eh').textContent=w?'勝利':'敗北';$('e1').textContent=w?'もう一度戦う':'もう一度挑む';act=()=>{st.gp.r=0;st.gp.p.fill(0);run()};$('es').textContent=w?`ラストサムライを ${st.rv.fin?(st.rv.time-me.time).toFixed(2)+'秒差で':''}破った。${$('es').textContent}`:`ラストサムライに${(me.time-st.rv.time).toFixed(2)}秒及ばず。${$('es').textContent}`;
   L=st.order.slice(0,2).map((c,i)=>row(i+1,c,c.fin?fmt(c.time):'走行中'));if(w&&!sam()){S.un.push(29);persist();$('e1').textContent='ラストサムライを受けとる';$('e2').hidden=true;act=()=>reveal([29],toMenu)}}
  $('tbl').innerHTML=L.join('')}
 /* 解放した機体のお披露目 */
-function reveal(a,then){let i=0;const f=()=>{const m=MACHINES[a[i]];$('un').textContent=`No.${String(a[i]+1).padStart(2,'0')}`;$('um').textContent=m[0];$('ut').textContent=a[i]==29?'シャッフル杯、無限杯、難易度「鬼」、決戦コースも解放された。':'';$('ub').textContent=i<a.length-1?`次の機体（${i+1}/${a.length}）`:then==challenge?'……誰かが呼んでいる':'メニューへ';stage([[a[i],0]]);A.fx('ko')};
+function reveal(a,then,bk){let i=0;const f=()=>{const m=MACHINES[a[i]];$('un').textContent=`No.${String(a[i]+1).padStart(2,'0')}`;$('um').textContent=m[0];$('ut').textContent=a[i]==29?'シャッフル杯、無限杯、難易度「鬼」、決戦コースも解放された。':'';$('ub').textContent=i<a.length-1?`次の機体（${i+1}/${a.length}）`:!lack().length&&!sam()?'……誰かが呼んでいる':bk||'メニューへ';stage([[a[i],0]]);A.fx('ko')};
  st.s='unl';show(0,0,0);$('unl').hidden=false;f();$('ub').onclick=()=>{if(++i<a.length)f();else then()}}
-/* 5つの杯をすべて制覇した直後 */
-function challenge(){S.mode=1;S.cup=5;if(!open_(S.mc))S.mc=0;cur=S.mc;persist();begin();$('vh').textContent='挑戦状';$('vp').textContent=`すべての杯を制した者へ。${COURSES[DUEL].name}にて待つ　―ラストサムライ`}
+/* ラストサムライ以外の29台がそろった直後 */
+function challenge(){S.mode=1;S.cup=5;if(!open_(S.mc))S.mc=0;cur=S.mc;persist();begin();$('vh').textContent='挑戦状';$('vp').textContent=`29台をそろえた者へ。${COURSES[DUEL].name}にて待つ　―ラストサムライ`}
 function pause(){if(NET.on)return netPause();st.s='pause';$('e2').hidden=false;A.play=false;A.eng(0,0,0);$('end').hidden=false;$('touch').hidden=true;$('tp').hidden=true;padOff();$('e3').hidden=true;$('eh').textContent='一時停止';$('es').textContent='';$('tbl').innerHTML='';$('e1').textContent='続ける';$('e2').textContent=RM&&!me.fin?'棄権する（最下位扱い）':'メニューへ';act=resume}
 function resume(){A.init();st.s='race';A.play=true;for(const k in K)K[k]=0;show(0,0,1);document.activeElement?.blur()}
-if(!Object.keys(S.best).length)$('kd').open=true;{const f=$('fs'),d=document.documentElement;if(touch&&document.fullscreenEnabled&&d.requestFullscreen){f.hidden=false;f.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await d.requestFullscreen({navigationUI:'hide'});await screen.orientation?.lock?.('landscape')}}catch(e){}};document.addEventListener('fullscreenchange',()=>{f.textContent=document.fullscreenElement?'全画面をやめる':'全画面にする';size()})}}$('start').onclick=toSelect;$('go2').onclick=enter;$('bk').onclick=()=>RM?room():toMenu();$('go3').onclick=run;$('e1').onclick=()=>act();$('e2').onclick=toMenu;$('e3').onclick=()=>repOpen();$('tp').onclick=pause;
+if(!Object.keys(S.best).length)$('kd').open=true;{const f=$('fs'),d=document.documentElement;if(touch&&document.fullscreenEnabled&&d.requestFullscreen){f.hidden=false;f.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await d.requestFullscreen({navigationUI:'hide'});await screen.orientation?.lock?.('landscape')}}catch(e){}};document.addEventListener('fullscreenchange',()=>{f.textContent=document.fullscreenElement?'全画面をやめる':'全画面にする';size()})}}$('start').onclick=toSelect;$('go2').onclick=()=>S.un.includes(cur)?enter():buy();$('bk').onclick=()=>RM?room():toMenu();$('go3').onclick=run;$('e1').onclick=()=>act();$('e2').onclick=toMenu;$('e3').onclick=()=>repOpen();$('tp').onclick=pause;
 
 /* ===== レート戦：コースが毎回変わるエンドレス。相手は全員CPUだが、人間の癖をまねる =====
    ・直線では狙った列を真っすぐ走り、必要なときだけ動く。見てから手が動くまでに遅れがあり、ときどき見落とす、切りすぎる
@@ -1194,7 +1201,7 @@ function room(){const pc=RM.re;if(RM.fresh||RM.new){const c=[...Array(DUEL)].map
  if(RM.fresh||RM.new){plan_('crs',1+(R01()<.5),2,9)}RM.new=RM.fresh=0;roomUI();$('rmgo').focus?.({preventScroll:true})}
 const TN=r=>{const t=tier(r);return`<b style="color:${t[2]}">${t[1]}</b>`};
 function roomUI(){const e=S.el,c=COURSES[S.course];$('rmc').textContent=`第${RM.n}戦　${c.name}`;$('rmn').textContent=`名物：${T.gm?.t||'なし'}　・　${st.prev?'前のレースの逆順':'くじ引き'}で${st.gr.indexOf(me.id)+1}番手スタート`;
- $('rmr').innerHTML=`<span class="big">${e.r}</span> ${TN(e.r)}${e.n<10?`<small>認定中 ${e.n}/10</small>`:`<small>最高 ${e.hi}</small>`}`;
+ $('rmr').innerHTML=`<span class="big">${e.r}</span> ${TN(e.r)}${e.n<10?`<small>認定中 ${e.n}/10</small>`:`<small>最高 ${e.hi}</small>`}${lack().length?`<small>${cr(cash())}</small>`:''}`;$('rmm').textContent=lack().length?'機体ショップ':'機体を変える';$('rmm').classList.toggle('af',canBuy());
  const a=[[S.nick||'あなた',e.r,1],...people().map(p=>[p.n,p.r,0,p.gm])].sort((x,y)=>y[1]-x[1]);$('rml').innerHTML=a.map(([n,r,m,g])=>`<div class="${m?'me':g?'rv':''}"><span>${esc(n)}</span><i style="color:${tier(r)[2]}">${r}</i></div>`).join('');chat()}
 function roomTick(dt){RM.t+=dt;RM.cd-=dt;for(const x of RM.tl.filter(x=>x[0]<=RM.t)){RM.tl.splice(RM.tl.indexOf(x),1);if(!x[1])talk('',x[2],'sy');else if(RM.ps.includes(x[1]))talk(x[1].n,fill(x[2]))}
  set($('rmgo'),`出走（${Math.max(0,Math.ceil(RM.cd))}）`);if(RM.cd<=0)runRated()}
@@ -1203,11 +1210,11 @@ function stamp(k){if(!RM||RM.st>performance.now()-1200)return;RM.st=performance.
  if(k==2){const m=P.filter(p=>p.gm);for(const p of people())p.gm=Math.max(0,p.gm-2);if(m.length)re(m,1)}else if(R01()<.7)re(P,1+(R01()<.3))}
 /* 結果：29人それぞれとの勝ち負けからレートを動かす */
 function score(rk){const e=S.el,O=st.order,R=O.map(c=>(c==me?e.r:c.hp.r)+(14.5-st.gr.indexOf(c.id))*SLOT),k=KF(),d=O.map((c,i)=>Math.round(elo(R,c==me&&rk!=null?rk:i,c==me?k:60)));O.forEach((c,i)=>{if(c==me)return;c.hp.dl=d[i];c.hp.r=clamp(c.hp.r+d[i],300,TOP+150);c.hp.js++});
- const i=O.indexOf(me),o=e.r;e.r=Math.max(100,o+d[i]);e.n++;e.hi=Math.max(e.hi,e.n>=10?e.r:0);const r=rk!=null?rk+1:me.rank;if(r==1)e.w++;if(r<=3)e.p++;e.h.push(e.r);if(e.h.length>30)e.h.shift();persist();return[o,e.r]}
+ const i=O.indexOf(me),o=e.r;e.r=Math.max(100,o+d[i]);e.n++;e.hi=Math.max(e.hi,e.n>=10?e.r:0);const r=rk!=null?rk+1:me.rank;if(r==1)e.w++;if(r<=3)e.p++;e.h.push(e.r);if(e.h.length>30)e.h.shift();const pz=rk!=null?[0,0]:prize(r,o,st.ko);S.ce+=pz[0]+pz[1];persist();return[o,e.r,pz]}
 const dl_=d=>d>0?'+'+d:d<0?'−'+-d:'±0';
 function ratedEnd(){rank();st.s='end';A.play=false;A.eng(0,0,0);show(0,1,0);$('e2').hidden=false;$('e2').textContent='部屋を出る';$('e3').hidden=REC.n<40;st.pm=me.id;st.rt=0;st.prev=st.order.map(c=>c.id);
- const[a,b]=score(),ta=tier(a),tb=tier(b),e=S.el;RM.fresh=1;$('eh').textContent=me.rank==1?'優勝':me.rank+'位';
- $('es').innerHTML=`<div class="rr"><span class="big">${a} → <b style="color:${b>=a?'var(--y)':'#ff8a80'}">${b}</b></span><span>${dl_(b-a)}　${TN(b)}${ta!=tb?(b>a?'に昇格':'に降格'):''}${e.n==10?'　認定完了':e.n<10?`　認定中 ${e.n}/10`:''}</span>${graph(e.h)}</div>タイム ${fmt(me.time)}　命中 ${st.ko}回　通算${e.n}戦　優勝${e.w}回　表彰台${e.p}回`;
+ const[a,b,pz]=score(),ta=tier(a),tb=tier(b),e=S.el;RM.fresh=1;$('eh').textContent=me.rank==1?'優勝':me.rank+'位';
+ $('es').innerHTML=`<div class="rr"><span class="big">${a} → <b style="color:${b>=a?'var(--y)':'#ff8a80'}">${b}</b></span><span>${dl_(b-a)}　${TN(b)}${ta!=tb?(b>a?'に昇格':'に降格'):''}${e.n==10?'　認定完了':e.n<10?`　認定中 ${e.n}/10`:''}</span>${graph(e.h)}${lack().length?`<div class="cr"><b>+${cr(pz[0]+pz[1])}</b><i>（順位 ${pz[0].toLocaleString('en-US')}、命中 ${pz[1]}）</i>　所持 ${cr(cash())}${canBuy()?'　<b>買える機体がある</b>':''}</div>`:''}</div>タイム ${fmt(me.time)}　命中 ${st.ko}回　通算${e.n}戦　優勝${e.w}回　表彰台${e.p}回`;
  $('tbl').innerHTML=st.order.map((c,i)=>`<div class="${c==me?'me':c.hp?.by?'rv':''}"><span>${i+1}</span><span>${c==me?esc(S.nick||'あなた'):who(c)}</span><span>${c==me?b+' ('+dl_(b-a)+')':c.hp.r+' ('+dl_(c.hp.dl)+')'}</span></div>`).join('');
  RM.t=0;const w=st.order[0];if(w.hp&&w.hp.talk>.3)talk(w.hp.n,any(SAY.win));for(let i=0;i<2;i++){const p=any(people());if(p!=w.hp)talk(p.n,any(SAY.gg))}
  {const m=people().filter(p=>p.by&&p.hot>.35);if(m.length)talk(any(m).n,fill(any(SAY.mad)));else if(me.rank<=3)talk(any(people()).n,fill(any(SAY.top)))}for(const p of people()){p.by=0;if(!(R01()<.5))p.gm=Math.max(0,p.gm-1)}
@@ -1359,6 +1366,6 @@ let last=0;function loop_(t){NET.tick=t;requestAnimationFrame(loop_);if(window._
  if(st.s=='race'){const n=Math.max(1,Math.ceil(dt/.0167));for(let i=0;i<n&&st.s=='race';i++)sim(dt/n);A.eng(me.dead?0:me.v,me.boost>0?1:0,!me.dead);A.music();hud(dt)}
  if(st.s=='room'){roomTick(dt)}if(st.s=='select'||st.s=='vs'||st.s=='lobby'||st.s=='unl')garage(dt);else if(st.s=='replay'){replay(dt);ren.render(scene,cam)}else if(st.s!='pause'){draw(st.s=='end'?0:dt);ren.render(scene,cam)}}
 size();addEventListener('resize',fit);buildWorld(S.course);grid();lab();CL.init();{const m=/^#room=([a-z0-9]{1,12})$/.exec(location.hash);if(m){toLobby();$('cd').value=m[1];NET.msg='招待された部屋の合言葉を入れておきました。名前を入れて「入る」を押してください。';lobby()}}requestAnimationFrame(loop_);
-window.__m={pro,wiz,get RM(){return RM},set RM(v){RM=v},persona,sit,elo,can,rated,runRated,room,score,ratedEnd,TOP,CL,persist,GIM,CUPS,COURSES,genCourse,autoCup,load,reveal,challenge,menuUI,toMenu,ally,REC,RP,repOpen,repSeek,repClose,repTarget,replay,placeCams,think,get F(){return F},NET,toLobby,simAI(dt){me.ai=1;const o=st.fin;st.s='race';sim(dt);st.fin=0;st.s='race'},toSelect,enter,garage,results,S,st,cars,K,hitK,get me(){return me},get T(){return T},sim,draw,hud,buildWorld,grid,run,begin,think,frame,mk,render:()=>ren.render(scene,cam),info:()=>ren.info.render,A};
+window.__m={prize,price,cash,lack,cupOf,PRICE,pro,wiz,get RM(){return RM},set RM(v){RM=v},persona,sit,elo,can,rated,runRated,room,score,ratedEnd,TOP,CL,persist,GIM,CUPS,COURSES,genCourse,autoCup,load,reveal,challenge,menuUI,toMenu,ally,REC,RP,repOpen,repSeek,repClose,repTarget,replay,placeCams,think,get F(){return F},NET,toLobby,simAI(dt){me.ai=1;const o=st.fin;st.s='race';sim(dt);st.fin=0;st.s='race'},toSelect,enter,garage,results,S,st,cars,K,hitK,get me(){return me},get T(){return T},sim,draw,hud,buildWorld,grid,run,begin,think,frame,mk,render:()=>ren.render(scene,cam),info:()=>ren.info.render,A};
 }
 </script></body></html>
