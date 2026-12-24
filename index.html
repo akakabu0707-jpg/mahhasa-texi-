@@ -2,14 +2,14 @@
 <html lang="ja"><head><meta charset="utf-8">
 <title>マッハサーティ</title><link rel="artifact-thumbnail" href="thumb.png">
 <meta name="claude:search" content="64時代風ローポリの反重力SFレースゲーム。30台が同時に走り、ループ・ひねり・ハーフパイプ、立体交差のある全21コースを3周する。ブースト、ドリフト、サイドアタック、スピンアタックで相手のエナジーを奪える。グランプリ、単発レース、合言葉で集まるネット対戦があり、キーボードとタッチで遊べる。Low-poly retro futuristic racing game, 30 machines.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="マッハサーティ">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--y:#ffd21f;--r:#ff3b2f;--c:#36e0d0;--ink:#fff;--deep:#2a0f45}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;background:#0d0618;color:var(--ink);font:700 16px/1.5 "Zen Kaku Gothic New",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
-#gl{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
+#gl{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;display:block}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .big{font-family:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;font-weight:400}
@@ -19,7 +19,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <style>
 /* 画面は880×660（4:3）で固定し、窓に合わせて全体を等倍率で拡大縮小する */
 #stage{position:fixed;left:0;top:0;width:880px;height:660px;transform-origin:0 0;overflow:hidden;container-type:size;background:#000}
-#stage.full{width:100%;height:100%}
+/* #root は窓にぴったり、#rz は中身を載せる板。回転と寸法は #rz だけが受け持つ */
+#root{position:fixed;inset:0;overflow:hidden}#rz{position:absolute;left:0;top:0;transform-origin:0 0}
 #full{position:fixed;inset:0;pointer-events:none;container-type:size}#full>*{pointer-events:auto}
 </style>
 <div id="stage"><canvas id="gl" aria-label="レース画面"></canvas></div><div id="full"></div>
@@ -73,7 +74,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <style>
 .touch{--sl:max(14px,env(safe-area-inset-left));--sr:max(12px,env(safe-area-inset-right));--sb:max(10px,env(safe-area-inset-bottom))}
 /* 縦に持っていても、画面の中身を右に90度回して必ず横向きで見せる（画面の上側が左になる） */
-.rot{position:absolute;left:0;top:0;transform-origin:0 0;--sl:max(14px,env(safe-area-inset-top));--sr:max(12px,env(safe-area-inset-bottom));--sb:max(10px,env(safe-area-inset-left))}
+.rot{--sl:max(14px,env(safe-area-inset-top));--sr:max(12px,env(safe-area-inset-bottom));--sb:max(10px,env(safe-area-inset-left))}
 #touch button{border-radius:50%;line-height:1.15;-webkit-touch-callout:none;width:66px;height:66px;font-size:13px}#touch .no{opacity:.42}
 /* ハンドル：見た目より広い範囲で反応する。指を離さず左右に滑らせてもよい */
 #pad{position:absolute;pointer-events:auto;touch-action:none;left:0;bottom:0;padding:16px 26px var(--sb) var(--sl);display:flex;gap:10px}
@@ -458,12 +459,15 @@ const CL={doc:null,ready:false,last:'',t:0,msg:'この端末のブラウザの�
  push(){if(!this.ready||this.t)return;const p=this.pack();if(p==this.last)return;this.t=setTimeout(async()=>{const p=this.pack();try{await this.doc.set({d:p,at:Date.now()});this.last=p;this.show('アカウントに自動保存')}catch(e){this.show('この端末のブラウザのみ（アカウントに保存できませんでした）')}this.t=0;if(this.last==p&&this.pack()!=p)this.push()},800)},
  async init(){try{const[db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);const id=user&&await user.id();if(!db||!id)return;this.doc=db.doc('data/users/'+id+'/save');
   this.doc.onSnapshot(q=>{const v=q.exists?q.data():null,b=this.pack();if(v&&typeof v.d=='string'){this.merge(v.d);if(!q.metadata?.fromCache)this.last=v.d}if(q.metadata?.fromCache)return;this.ready=true;this.show('アカウントに自動保存');if(this.pack()!=b&&st.s=='menu')menuUI();this.push()},()=>this.show('この端末のブラウザのみ'))}catch(e){}}};
-let VS=0,VW=880,VH=660,fullV=null,small=false,ls=false;
+let VW=880,VH=660,fullV=null,small=false,ls=false;
 const stageEl=$('stage'),hudEl=$('hud'),repEl=$('rep'),panels=['menu','sel','lob','vs','end','unl'].map($);stageEl.append(hudEl,repEl);
-function size(){const B=document.body,t=B.classList.contains('touch');if(t&&document.activeElement?.tagName=='INPUT'&&VS)return; // 文字入力中はキーボードで高さが変わるので触らない
- let w=innerWidth||880,h=innerHeight||660;const rot=t&&h>w;if(rot)[w,h]=[h,w];VS=1;B.classList.toggle('rot',rot);B.classList.toggle('low',t&&h<=345);B.style.width=rot?w+'px':'';B.style.height=rot?h+'px':'';B.style.transform=rot?`translateX(${h}px) rotate(90deg)`:'';const k=Math.min(w/880,h/660);ls=t&&h<=560;small=!ls&&k<.62;fullV=ls||small&&st.s!='race'&&st.s!='pause'&&st.s!='end'&&st.s!='replay';
+const rootEl=document.createElement('div'),rzEl=document.createElement('div');rootEl.id='root';rzEl.id='rz';for(const e of[...document.body.children])if(!/^(STYLE|SCRIPT|LINK)$/.test(e.tagName))rzEl.append(e);rootEl.append(rzEl);document.body.prepend(rootEl);
+let RW=0,RH=0;const typing=()=>document.body.classList.contains('touch')&&document.activeElement?.tagName=='INPUT'&&document.activeElement.type!='range';
+/* 窓の寸法が変わっていたら合わせ直す。毎フレーム呼ぶので、端末が resize を知らせ損ねても必ず追いつく */
+function fit(){const w=rootEl.clientWidth,h=rootEl.clientHeight;if(!w||!h||w==RW&&h==RH||RW==w&&typing())return;size()}
+function size(){const B=document.body,t=B.classList.contains('touch');RW=rootEl.clientWidth;RH=rootEl.clientHeight;let w=RW||880,h=RH||660;const rot=t&&h>w;if(rot)[w,h]=[h,w];B.classList.toggle('rot',rot);B.classList.toggle('low',t&&h<=345);rzEl.style.width=w+'px';rzEl.style.height=h+'px';rzEl.style.transform=rot?`translateX(${h}px) rotate(90deg)`:'translateX(0px)';const k=Math.min(w/880,h/660);ls=t&&h<=560;small=!ls&&k<.62;fullV=ls||small&&st.s!='race'&&st.s!='pause'&&st.s!='end'&&st.s!='replay';
  document.body.classList.toggle('small',small);document.body.classList.toggle('ls',ls);stageEl.classList.toggle('full',fullV);const par=small||ls?$('full'):stageEl;for(const p of panels)if(p.parentNode!=par)par.append(p);
- VW=fullV?w:880;VH=fullV?h:660;stageEl.style.transform=fullV?'none':`translate(${Math.round((w-880*k)/2)}px,${Math.round((h-660*k)/2)}px) scale(${k})`;
+ VW=fullV?w:880;VH=fullV?h:660;stageEl.style.width=VW+'px';stageEl.style.height=VH+'px';stageEl.style.transform=fullV?'none':`translate(${Math.round((w-880*k)/2)}px,${Math.round((h-660*k)/2)}px) scale(${k})`;
  const H=[240,400,Math.round(Math.min(1080,(ls?h:660*k)*Math.min(2,devicePixelRatio||1)))][S.res];ren.setPixelRatio(1);ren.setSize(Math.round(H*VW/VH),H,false);cam.aspect=VW/VH;cam.updateProjectionMatrix()}
 const sun=new THREE.DirectionalLight(0xffffff,.9),hemi=new THREE.HemisphereLight(0xffffff,0x8080a0,.85);scene.add(sun,hemi);
 function tex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
@@ -1242,13 +1246,13 @@ $('rp').onclick=()=>{if(!RP.play&&RP.t>=repEnd())repSeek(0);RP.play=!RP.play;rep
 function sim(dt){st.t+=dt;const n=Math.ceil(-st.t);if(st.t<0){if(n<=3&&n!=st.cd){st.cd=n;say(''+n,.9);A.fx('beep')}for(const c of cars){c.d=c.s}return}
  if(st.cd!=0){st.cd=0;say('GO!',1);A.fx('go')}
  for(const c of cars)step(c,dt);collide();rank();pact(dt);recTick();for(const k in hitK)hitK[k]=0;if(st.fin>0){st.fin-=dt;if(st.fin<=0)results()}}
-let last=0;function loop_(t){NET.tick=t;requestAnimationFrame(loop_);if(window.__hold)return;if(small&&fullV!=(st.s!='race'&&st.s!='pause'&&st.s!='end'&&st.s!='replay'))size();let dt=Math.min(.05,(t-last)/1000||0);const gap_=t-last;last=t;
+let last=0;function loop_(t){NET.tick=t;requestAnimationFrame(loop_);if(window.__hold)return;fit();if(small&&fullV!=(st.s!='race'&&st.s!='pause'&&st.s!='end'&&st.s!='replay'))size();let dt=Math.min(.05,(t-last)/1000||0);const gap_=t-last;last=t;
  if(NET.on&&gap_>2500){NET.j=Date.now();put({j:NET.j})} // 裏に回っていたらホストを譲る
  if(NET.on&&st.s=='end'){const n=Math.max(1,Math.ceil(dt/.0167));for(let i=0;i<n;i++)sim(dt/n)}
  if(NET.on&&(st.s=='race'||st.s=='end'))netSend(dt);
  if(st.s=='race'){const n=Math.max(1,Math.ceil(dt/.0167));for(let i=0;i<n&&st.s=='race';i++)sim(dt/n);A.eng(me.dead?0:me.v,me.boost>0?1:0,!me.dead);A.music();hud(dt)}
  if(st.s=='select'||st.s=='vs'||st.s=='lobby'||st.s=='unl')garage(dt);else if(st.s=='replay'){replay(dt);ren.render(scene,cam)}else if(st.s!='pause'){draw(st.s=='end'?0:dt);ren.render(scene,cam)}}
-size();addEventListener('resize',size);if(touch)addEventListener('focusout',()=>setTimeout(size,350));buildWorld(S.course);grid();lab();CL.init();{const m=/^#room=([a-z0-9]{1,12})$/.exec(location.hash);if(m){toLobby();$('cd').value=m[1];NET.msg='招待された部屋の合言葉を入れておきました。名前を入れて「入る」を押してください。';lobby()}}requestAnimationFrame(loop_);
+size();addEventListener('resize',fit);buildWorld(S.course);grid();lab();CL.init();{const m=/^#room=([a-z0-9]{1,12})$/.exec(location.hash);if(m){toLobby();$('cd').value=m[1];NET.msg='招待された部屋の合言葉を入れておきました。名前を入れて「入る」を押してください。';lobby()}}requestAnimationFrame(loop_);
 window.__m={CL,persist,GIM,CUPS,COURSES,genCourse,autoCup,load,reveal,challenge,menuUI,toMenu,ally,REC,RP,repOpen,repSeek,repClose,repTarget,replay,placeCams,think,get F(){return F},NET,toLobby,simAI(dt){me.ai=1;const o=st.fin;st.s='race';sim(dt);st.fin=0;st.s='race'},toSelect,enter,garage,results,S,st,cars,K,hitK,get me(){return me},get T(){return T},sim,draw,hud,buildWorld,grid,run,begin,think,frame,mk,render:()=>ren.render(scene,cam),info:()=>ren.info.render,A};
 }
 </script></body></html>
