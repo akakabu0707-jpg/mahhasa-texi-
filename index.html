@@ -179,6 +179,19 @@ h1{font-size:clamp(34px,7cqw,52px);line-height:1.05;margin:0 0 4px;color:var(--y
  <div><div id="l1"><label>名前<input id="nk" maxlength="10" autocomplete="off" placeholder="10文字まで"></label><button id="lmk" class="go big">部屋を作る</button><div class="or">または、友達の部屋に入る</div><label>合言葉<input id="cd" maxlength="12" autocomplete="off" placeholder="例 4821"></label><button id="ljn" class="alt" style="width:100%;min-height:50px">入る</button></div>
  <div id="l2" hidden><div>合言葉</div><div id="lc" class="big"></div><button id="li" class="alt" style="min-height:44px;padding:4px 14px;font-size:15px" hidden>招待リンクをコピー</button><div id="ll"></div><div id="lh"><select id="lk" aria-label="コース"></select><div class="seg" id="ld"></div></div><button id="lg" class="go big"></button></div>
  <div id="lm" role="status"></div><button id="lb" class="alt" style="width:100%;min-height:44px">戻る</button></div></div>
+<style>
+#room{align-items:end;background:linear-gradient(0deg,#2a0f45f5 0,#2a0f45e0 62%,#2a0f4500 88%);padding:18px 24px}#room>div{width:100%;max-width:860px;justify-self:center}
+#rmh{display:flex;justify-content:space-between;align-items:end;gap:16px}#rmc{font-size:clamp(20px,3.6cqw,32px);line-height:1.1;margin:0;color:var(--y);text-shadow:3px 3px 0 var(--r)}#rmn{font-size:14px;margin-top:4px}
+#rmr{white-space:nowrap;flex-shrink:0;text-align:right;line-height:1.1}#rmr .big{font-size:36px}#rmr small{display:block;font-size:12px;line-height:1.5}.mr .big{font-size:30px;line-height:1.2}
+#rml{columns:5;column-gap:14px;font-size:13px;line-height:1.6;margin:10px 0;background:#0005;padding:8px 12px}#rml div{display:flex;justify-content:space-between;gap:6px;break-inside:avoid}#rml span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rml i{font-style:normal;font-variant-numeric:tabular-nums}#rml .me span{color:var(--y)}#rml .rv span{color:#ff7ac8}
+#rmb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:end}#rlog{font-size:14px;line-height:1.55;height:9.3em;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}#rlog div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rlog b{color:#7af0e0}#rlog .me b{color:var(--y)}#rlog .sy{opacity:.7}
+#rmst{display:flex;gap:6px;margin-top:6px}#rmst button{border:0;background:#fff3;min-height:40px;padding:2px 12px;font-size:14px}#rma{width:250px;display:grid;grid-template-columns:1fr 1fr;gap:8px}#rmgo{grid-column:1/3}#rma .alt{min-height:44px;font-size:15px}
+.rr{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;font-size:17px;margin-bottom:4px}.rr .big{font-size:30px;line-height:1.1}
+.ls #room{padding:8px var(--sr) 8px var(--sl)}.ls #room>div{max-width:none}.ls #rml{columns:6;font-size:11px;line-height:1.45;margin:6px 0;padding:5px 10px}.ls #rlog{font-size:12px;height:6.2em}.ls #rmr .big{font-size:26px}.ls #rmn{font-size:12px;margin:0}.ls #rmst button{min-height:36px;font-size:13px}.ls .rr{font-size:14px;margin:0}.ls .rr .big{font-size:22px}.ls .rr svg{height:30px}
+.small #room{padding:14px}.small #rml{columns:3;font-size:12px}.small #rmb{grid-template-columns:1fr}.small #rma{width:auto}#rmst button{white-space:nowrap}.small #rmh{align-items:start}
+</style>
+<div id="room" class="panel" hidden><div><div id="rmh"><div><h2 id="rmc" class="big"></h2><div id="rmn"></div></div><div id="rmr"></div></div><div id="rml"></div>
+ <div id="rmb"><div><div id="rlog" role="log"></div><div id="rmst"><button>よろしく！</button><button>ナイス！</button><button>ごめん！</button></div></div><div id="rma"><button id="rmgo" class="go big"></button><button id="rmm" class="alt">機体を変える</button><button id="rmx" class="alt">部屋を出る</button></div></div></div></div>
 <div id="vs" class="panel" hidden><h2 class="big" id="vh">今回のライバル</h2><p id="vp"></p><div><div class="nm big"><div><small>あなた</small><span id="v1"></span></div><b>VS</b><div><small>ライバル</small><span id="v2"></span></div></div><button id="go3" class="go big">第1戦へ</button></div></div>
 <div id="unl" class="panel" hidden><h2 class="big">新マシン解放</h2><div><div id="un" class="big"></div><div id="um" class="big"></div><div id="ut"></div><button id="ub" class="go big"></button></div></div>
 <div id="end" class="panel" hidden><div><h2 class="big" id="eh"></h2><div id="es"></div><div id="tbl"></div><div class="row"><button id="e1" class="go big" style="width:auto"></button><button id="e3" class="alt" hidden>リプレイ</button><button id="e2" class="alt">メニューへ</button></div></div></div>
@@ -443,7 +456,7 @@ function surf(f,x,h,p,nr,rt){const a=x*f.c;let ox=x,oy=0;if(Math.abs(f.c)>1e-4){
 let ren;try{ren=new THREE.WebGLRenderer({canvas:$('gl'),antialias:false,powerPreference:'high-performance'})}catch(e){$('err').hidden=false;$('err').textContent='このブラウザでは3D表示（WebGL）が使えません。';throw e}
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(72,1,.8,6000);
 const save=(()=>{try{return JSON.parse(localStorage.mach30||'{}')}catch(e){return{}}})();
-const S={mode:save.mode||0,course:save.course||0,mc:save.mc||0,diff:save.diff??1,res:save.res||0,view:0,best:save.best||{},un:save.un||[0,1,2,3,4],nick:save.nick||'',ln:save.ln??1,cup:save.cup||0,hc:save.hc||{},rk:save.rk||{}};if(!S.un.includes(S.mc))S.mc=S.un[0];
+const S={mode:save.mode||0,course:save.course||0,mc:save.mc||0,diff:save.od??save.diff??1,res:save.res||0,view:0,best:save.best||{},un:save.un||[0,1,2,3,4],nick:save.nick||'',ln:save.ln??1,cup:save.cup||0,el:{r:1500,n:0,w:0,p:0,hi:0,h:[],...(save.el||{})},hc:save.hc||{},rk:save.rk||{}};if(!S.un.includes(S.mc))S.mc=S.un[0];
 const dl=()=>S.mode==1&&S.cup==5,open_=i=>S.un.includes(i)&&!(i==29&&dl()),sam=()=>S.un.includes(29),allHC=()=>[0,1,2,3,4].every(i=>S.hc[i]),cupOpen=i=>i<5||(i==5?allHC()||sam():sam()),DD=()=>Math.min(S.diff,2);
 if(S.course>DUEL||S.course==DUEL&&!sam())S.course=0;if(!cupOpen(S.cup))S.cup=0;S.diff=clamp(S.diff|0,0,sam()?3:2);
 const bk=c=>(+c?'v9':'v8')+c;
@@ -451,8 +464,9 @@ const persist=()=>{try{localStorage.mach30=JSON.stringify(S)}catch(e){}CL.push()
 /* セーブ：ブラウザの中に加えて、本人だけが読めるアカウント側の保存場所にも置く。
    解放・制覇・記録は増える方向にしか変わらないので、両方を合わせれば食い違っても失われない */
 const CL={doc:null,ready:false,last:'',t:0,msg:'この端末のブラウザのみ',
- pack(){const so=o=>Object.fromEntries(Object.entries(o).sort(([a],[b])=>a<b?-1:1));return JSON.stringify({un:[...S.un].sort((a,b)=>a-b),hc:so(S.hc),rk:so(S.rk),best:so(S.best)})},
+ pack(){const so=o=>Object.fromEntries(Object.entries(o).sort(([a],[b])=>a<b?-1:1));return JSON.stringify({un:[...S.un].sort((a,b)=>a-b),hc:so(S.hc),rk:so(S.rk),best:so(S.best),el:S.el})},
  merge(j){let d;try{d=JSON.parse(j)}catch(e){return}if(!d||typeof d!='object')return;for(const i of Array.isArray(d.un)?d.un:[])if(Number.isInteger(i)&&i>=0&&i<N&&!S.un.includes(i))S.un.push(i);for(const k in d.hc||{})if(/^[0-4]$/.test(k)&&d.hc[k])S.hc[k]=1;
+  {const e=d.el,ok=v=>typeof v=='number'&&isFinite(v);if(e&&ok(e.r)&&ok(e.n)&&e.n>S.el.n)S.el={r:Math.round(clamp(e.r,100,5000)),n:e.n|0,w:e.w|0,p:e.p|0,hi:e.hi|0,h:Array.isArray(e.h)?e.h.filter(ok).slice(-30):[]}} // レートは、たくさん走った方を採用
   for(const[a,b,re]of[[S.rk,d.rk,/^[0-7]-[0-3]$/],[S.best,d.best,/^v[89]\d+$/]])for(const k in b||{}){const v=+b[k];if(re.test(k)&&v>0&&isFinite(v)&&!(a[k]<=v))a[k]=v}
   try{localStorage.mach30=JSON.stringify(S)}catch(e){}},
  show(m){this.msg=m;const e=$('sv');if(e)e.textContent='セーブ：'+m},
@@ -460,7 +474,7 @@ const CL={doc:null,ready:false,last:'',t:0,msg:'この端末のブラウザの�
  async init(){try{const[db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);const id=user&&await user.id();if(!db||!id)return;this.doc=db.doc('data/users/'+id+'/save');
   this.doc.onSnapshot(q=>{const v=q.exists?q.data():null,b=this.pack();if(v&&typeof v.d=='string'){this.merge(v.d);if(!q.metadata?.fromCache)this.last=v.d}if(q.metadata?.fromCache)return;this.ready=true;this.show('アカウントに自動保存');if(this.pack()!=b&&st.s=='menu')menuUI();this.push()},()=>this.show('この端末のブラウザのみ'))}catch(e){}}};
 let VW=880,VH=660,fullV=null,small=false,ls=false;
-const stageEl=$('stage'),hudEl=$('hud'),repEl=$('rep'),panels=['menu','sel','lob','vs','end','unl'].map($);stageEl.append(hudEl,repEl);
+const stageEl=$('stage'),hudEl=$('hud'),repEl=$('rep'),panels=['menu','sel','lob','room','vs','end','unl'].map($);stageEl.append(hudEl,repEl);
 const rootEl=document.createElement('div'),rzEl=document.createElement('div');rootEl.id='root';rzEl.id='rz';for(const e of[...document.body.children])if(!/^(STYLE|SCRIPT|LINK)$/.test(e.tagName))rzEl.append(e);rootEl.append(rzEl);document.body.prepend(rootEl);
 let RW=0,RH=0;const typing=()=>document.body.classList.contains('touch')&&document.activeElement?.tagName=='INPUT'&&document.activeElement.type!='range';
 /* 窓の寸法が変わっていたら合わせ直す。毎フレーム呼ぶので、端末が resize を知らせ損ねても必ず追いつく */
@@ -878,7 +892,8 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.target.tagName=='INPUT
  if(e.repeat)return;if(e.code=='KeyM')mute();if(e.code=='KeyV')S.view^=1;if(e.code=='KeyL'){S.ln^=1;world.ln.visible=!!S.ln;persist()}if((e.code=='KeyP'||e.code=='Escape')&&racing)pause();else if((e.code=='KeyP'||e.code=='Escape')&&st.s=='pause')resume();
  if(st.s=='replay'){const k=e.code;if(k=='Escape')repClose();else if(k=='Space'){e.preventDefault();$('rp').onclick()}else if(k=='ArrowLeft'&&document.activeElement!=$('rk'))repSeek(RP.t-5);else if(k=='ArrowRight'&&document.activeElement!=$('rk'))repSeek(RP.t+5);else if(k=='ArrowUp')repTarget(-1);else if(k=='ArrowDown')repTarget(1);else if(k=='KeyV')$('rm').onclick();return}
  if(st.s=='menu'){if(e.code=='Enter'&&document.activeElement?.tagName!='BUTTON'){e.preventDefault();toSelect()}}
- else if(st.s=='select'){const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-6,ArrowDown:6}[e.code];if(d){e.preventDefault();if(cur+d>=0&&cur+d<N)pick(d);document.activeElement?.blur()}if(e.code=='Enter'&&(document.activeElement?.tagName!='BUTTON'||$('gr').contains(document.activeElement))){e.preventDefault();enter()}if(e.code=='Escape')toMenu()}
+ else if(st.s=='select'){const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-6,ArrowDown:6}[e.code];if(d){e.preventDefault();if(cur+d>=0&&cur+d<N)pick(d);document.activeElement?.blur()}if(e.code=='Enter'&&(document.activeElement?.tagName!='BUTTON'||$('gr').contains(document.activeElement))){e.preventDefault();enter()}if(e.code=='Escape')$('bk').click()}
+ else if(st.s=='room'){if(e.code=='Enter'&&document.activeElement?.tagName!='BUTTON'){e.preventDefault();runRated()}}
  else if(st.s=='vs'&&(e.code=='Enter'||e.code=='Space')&&document.activeElement?.tagName!='BUTTON'){e.preventDefault();run()}});
 addEventListener('keydown',e=>{if(st.s=='unl'&&e.code=='Enter'&&!e.repeat&&document.activeElement?.tagName!='BUTTON'){e.preventDefault();$('ub').click()}});
 addEventListener('keyup',e=>{if(MAP[e.code])K[MAP[e.code]]=0});
@@ -908,7 +923,7 @@ st.qs=qs;st.qd=S.diff;for(const c of cars){const q=qs[c.id];c.mx=c.ace?R01()*.35
  if(st.rv){st.rv.ace=1;st.rv.pace=[.965,1.01,1.01][DD()];st.rv.ot=0;st.rv.off=0}if(NET.on)o=NET.order.map(i=>cars[i]);if(st.du)o=[me,st.rv,...cars.filter(c=>c!=me&&c!=st.rv)];st.gr=o.map(c=>c.id);
  
  o.forEach((c,i)=>{const m=c.m;Object.assign(c,{s:-18-i*24,x:(i&1?1:-1)*(i&2?11:7),dr:0,wu:0,wt:null,hitt:0,atl:0,cw:0,cr:0,ag:.2+((c.id*37)%30)/30*.8,h:0,vh:0,v:0,th:0,ph:0,vx:0,en:100,dead:0,fall:0,fin:0,time:0,boost:0,atk:0,spin:0,cd:0,inv:0,by:null,byt:0,lane:(R01()*2-1)*.7,lt:R01()*4,roll:0,rank:i+1,air:0,lap:0,best:0,ls:0,heal:0,
-  vm:VMAX(m),bc:20-m[5]*2,bp:44+m[5]*4,df:1.45-m[4]*.15,gr:3.6+m[6]*.7,tn:1.22+m[6]*.07,ai:0,sl:0,s0:c.s0,nz:0,nt:0});c.g.visible=c.sh.visible=true;c.b.visible=true;if(st.du){c.s=-18;c.x=i?9:-9;if(i>1){c.dead=1;c.s=-9e3-i;c.g.visible=c.sh.visible=false}else if(c==st.rv)samurai(c)}});
+  vm:VMAX(m),bc:20-m[5]*2,bp:44+m[5]*4,df:1.45-m[4]*.15,gr:3.6+m[6]*.7,tn:1.22+m[6]*.07,ai:0,sl:0,s0:c.s0,nz:0,nt:0});if(RM&&!NET.on)sit(c,c==me?null:RM.ps[c.id]);else c.hp=null;c.g.visible=c.sh.visible=true;c.b.visible=true;if(st.du){c.s=-18;c.x=i?9:-9;if(i>1){c.dead=1;c.s=-9e3-i;c.g.visible=c.sh.visible=false}else if(c==st.rv)samurai(c)}});
  st.order=[...o];st.pc=0;st.cm=0;st.pn=0;st.ps=0;st.pa=0;st.bt=0;st.ct=0;st.ko=0;st.hits=st.hm=0;st.t=-4;st.cd=9;st.fin=0;st.msg='';st.sub='';st.camx=me.x;draw(0)}
 /* 決戦のラストサムライ：専用調整の機体（最高速とブーストが少し上）＋見切り。
    技を出せる状態（構え）で攻撃されると、見切って斬り返す。技を出した直後と、斬りかかる予備動作の間（隙）は普通に当たり、予備動作なら技も止まる */
@@ -921,7 +936,7 @@ function doBoost(c){if(c.lap<2||c.boost>.25||c.en<=c.bc+1)return;c.en-=c.bc;c.bo
 function attack(c,k){if(c.cd>0)return;c.cd=k?1.5:2.1;if(k==0){c.spin=.65;if(c==me)A.fx('spin')}else{c.atk=.32;c.ad=k;c.vx=k*46;if(c==me)A.fx('spin')}}
 /* ライバルの操縦。機体性能・加速・ブーストの消費はプレイヤーと同じ式で、差は腕 c.sl（0〜1）だけ。
    腕が良いほど：ラインが正確、カーブで抜かない、ブーストを使い切る、加速板を外さない */
-function skill(c){let k=c.s0;if(NET.on)return k;if(c==st.rv)k=[.62,1,1][DD()];const g=c.s-me.s;if(!me.fin&&!me.dead&&st.t>8){if(c==st.rv)k-=clamp((g-300)/800,0,1)*[.4,.08,0][DD()];else if(S.diff<2)k-=clamp((g-500)/1500,0,1)*[.3,.12][S.diff]}return clamp(k,0,1)} // 大きく先行したら気を抜く。離されても性能は上がらない
+function skill(c){let k=c.s0;if(NET.on||c.hp)return k;if(c==st.rv)k=[.62,1,1][DD()];const g=c.s-me.s;if(!me.fin&&!me.dead&&st.t>8){if(c==st.rv)k-=clamp((g-300)/800,0,1)*[.4,.08,0][DD()];else if(S.diff<2)k-=clamp((g-500)/1500,0,1)*[.3,.12][S.diff]}return clamp(k,0,1)} // 大きく先行したら気を抜く。離されても性能は上がらない
 /* 共闘：1位に離されると、追走集団の全員（プレイヤーも）が速くなり、仲間同士の攻撃は当たらない。先頭に追いつくと解散 */
 const PACT=12,ally=(a,b)=>!!a&&!!b&&a.pk>0&&a.pk==b.pk,boss=()=>!NET.on||NET.host==NET.me;
 function pact(dt){st.pc-=dt;if(st.pc>0)return;st.pc=.4;const L=st.order[0];
@@ -960,8 +975,8 @@ function think(c,dt){
  if(c.av&&!(c.nx&&hungry(c)&&ag>.3&&c.cd<=0)&&!(o&&c.fg>(c.v-o.v)*.5+13))tx+=c.av*(goal==3?2.5:goal?6:2.5);
  for(const h of T.mud)if(wrap(h.b-ws)<h.b-h.a+160){if(h.x0+h.x1>0)tx=Math.min(tx,h.x0*w-3);else tx=Math.max(tx,h.x1*w+3)}
  {const q=dodge(c,tx,lim,sl,ws,w);if(q!==tx){tx=q;goal=4}}
- tx=clamp(tx,-lim,lim);const sp=goal?0:(LN(c.s+la+12)-LN(c.s+la-12))/24;
- const want=goal==3?clamp((tx-c.x)/Math.max(26,pg-12)*1.35,-.36,.36):clamp((tx-px)*(.02+.016*sl)+sp*.3,-.36,.36),kk=F.kh*AS()*c.v,st0=((want-c.th)*4.5+kk)/c.tn;c.steer=clamp(st0,-1,1);c.drift=Math.abs(st0)>1.05;
+ if(c.hp&&goal!=4)tx=whim(c,tx,lim);tx=clamp(tx,-lim,lim);const sp=goal?0:(LN(c.s+la+12)-LN(c.s+la-12))/24;
+ const want=goal==3?clamp((tx-c.x)/Math.max(26,pg-12)*1.35,-.36,.36):clamp((tx-px)*(.02+.016*sl)+sp*.3,-.36,.36),hp=c.hp,kk=(hp?lerp(F.kh,T.kh[Math.floor(wrap(c.s+c.v*(hp.lag+.05))/T.ds)%T.n],hp.an):F.kh)*AS()*c.v,st0=((want-c.th-(hp?hp.an*clamp(((c.ss||0)*c.tn-F.kh*AS()*c.v)*(hp.lag+.04),-.2,.2):0))*4.5+kk)/c.tn;c.steer=clamp(st0,-1,1);c.drift=Math.abs(st0)>1.05;
  if(cliff&&Math.abs(px)>F.w-6){c.steer=-Math.sign(px);c.drift=1} // 崖際では何より戻ることを優先
  c.brake=0;const pc=c.pace+(c.fg<26&&c.fo&&(c.fo==me||c.fo.hum)?.03:0);c.gas=c.v<(c.vm+(c.pk?PACT:0)+(c.boost>0?c.bp:0)+(c.dr>0?14*(c.dk??1)*sl:0))*pc&&!(Math.abs(kk)>c.tn*(.42+.75*sl)); // 腕が悪いとカーブでアクセルを抜く
  // ブースト：回復帯に着くころ空になる配分。最終周は使い切る
@@ -975,7 +990,7 @@ function step(c,dt){
  if(c.fall){c.fall+=dt;c.wv.y-=120*dt;c.g.position.addScaledVector(c.wv,dt);c.b.rotation.x+=dt*4;c.b.rotation.z+=dt*3;if(c.fall>1.15)back(c);return}
  frame(c.s,F);
  if(c==me&&!c.fin&&!c.ai){c.steer=(K.right||0)-(K.left||0);c.drift=K.drift;c.gas=touch?!K.down:K.up;c.brake=K.down;if(hitK.boost)doBoost(c);if(hitK.sl)attack(c,-1);if(hitK.sr)attack(c,1);if(hitK.spin)attack(c,0)}
- else think(c,dt);
+ else if(c.hp)pilot(c,dt);else think(c,dt);
  for(const k of['boost','atk','spin','cd','inv','heal'])if(c[k]>0)c[k]-=dt;if(c.wu>0&&(c.wu-=dt)<=0&&c.wt){const q=c.wt,d=q.x-c.x,g=q.s-c.s;c.wt=null;if(!q.dead&&Math.abs(d)<12&&Math.abs(g)<8)attack(c,Math.abs(d)<6.5&&R01()<.35?0:Math.sign(d)||1)}
  let vm=c.vm+(c.pk?PACT:0);if(c.boost>0)vm+=c.bp;if(c.dr>0){c.dr-=dt;vm+=14*(c.dk??1)}
  c.v+=(c.gas?(vm-c.v)*(c.v>vm?.9:c.boost>0?2.4:.55):-c.v*.35)*dt;if(c.brake)c.v=Math.max(0,c.v-85*dt);
@@ -1004,9 +1019,9 @@ function collide(){for(const c of cars){c.av=c.cr=0;c.fo=c.bk=c.nx=null;c.fg=c.b
   if(as>8&&as<70&&ax<4.6){const h=ds>0?a:b,o=ds>0?b:a;h.dk=o.dr>0?.35:1;h.dr=.2}
   if(ax<6){const h=ds>0?a:b,o=ds>0?b:a;if(h.v>=o.v-4){const w=(1-as/80)*1.3;if(w>Math.abs(h.av))h.av=(Math.sign(h.x-o.x)||(h.id&1?1:-1))*w}}
   if(as<6.5&&ax<10.5&&ax>2&&hot(a,b))for(const[p,q]of[[a,b],[b,a]]){if(p==me||ally(p,q)||p.net||p.fin||p.cd>0||p.wu>0||p.dead||q.inv>0||(p.cliff&&(q.x-p.x)*p.x>0&&Math.abs(p.x)>8))continue;const D=DD(),on=S.diff>2,rv=p==st.rv,hu=q==me||q.hum;
-   if(!hungry(p)&&!(st.du&&p==st.rv))continue;const fin=q.en>45?1.3:q.en>12?1:.12,need=1.25-p.en/125,top=p.rank<=6&&q.rank<=6?1.5:1; // エナジーが欲しいほど、相手が持っているほど仕掛ける
-   if(hu?(st.pa<st.t&&R01()<(rv?(st.du?.2:.09):p.ag*(on?.18:[.02,.07,.1][D]))*fin*need):R01()<p.ag*[.02,.045,.07][D]*fin*top*need*(on&&q==st.rv?.3:1)){p.wt=q;p.wu=hu?(st.du?.42:on?.27:[.6,.42,.32][D]):.05;if(hu)st.pa=st.t+(st.du?4:on?3:[14,7,4.5][D])}}
-  for(const[p,q,e]of[[a,b,1],[b,a,-1]]){const r=p.spin>0?7.5:p.atk>0?6:0;if(r&&as<r+1&&ax<r&&!ally(p,q)&&!(q.hitt>st.t)&&!(q.inv>0)&&Math.abs(a.h-b.h)<4){if(parry(q)&&(st.du||p==me)){q.hitt=st.t+.7;q.cd=2.4;q.spin=.5;q.wu=0;q.wt=null;p.atk=p.spin=0;A.fx('warn');if(p==me){$('up').textContent='見切られた！';$('up').style.color='#ff8a80';ut=1.3}continue}q.hitt=st.t+.8;const dd=Math.sign(dx*e)||1;q.vx=dd*(p.spin>0?38:56);q.v*=.92;const e0=q.en;if(e0<=0)q.v*=.9;hurt(q,(p.spin>0?20:26)*(q==me&&!S.diff?.5:1));q.inv=2.4;if(st.du&&q==st.rv){q.wu=0;q.wt=null;q.cd=Math.max(q.cd,1.2)}const got=q.net?Math.min(q.en,20):e0-q.en;st.hits++;if(q==me)st.hm++;if(!p.net)p.en=Math.min(100,p.en+got);if(p==me)st.ko++;if(p==me){$('up').textContent=got>=1?`命中　エナジー +${Math.round(got)}`:'命中　相手のエナジーは空';$('up').style.color='#7af6ff';ut=1.3}burst(q.g.position,frame(q.s,F).T.clone().multiplyScalar(q.v*.8),12,60,[0xffffff,0xffd21f],.9,.45);if(p==me||q==me){A.fx('hit');st.shake=.5}}}
+   const ma=mad(p,q);if(!hungry(p)&&!(st.du&&p==st.rv)&&ma<3)continue;const fin=q.en>45?1.3:q.en>12?1:.12,need=1.25-p.en/125,top=p.rank<=6&&q.rank<=6?1.5:1; // エナジーが欲しいほど、相手が持っているほど仕掛ける
+   if(hu?(st.pa<st.t&&R01()<(p.hp?p.ag*.04*ma:rv?(st.du?.2:.09):p.ag*(on?.18:[.02,.07,.1][D]))*fin*need):R01()<p.ag*[.02,.045,.07][D]*fin*top*need*(on&&q==st.rv?.3:1)*ma){p.wt=q;p.wu=hu?(st.du?.42:on?.27:[.6,.42,.32][D]):.05;if(hu)st.pa=st.t+(st.du?4:on?3:[14,7,4.5][D])}}
+  for(const[p,q,e]of[[a,b,1],[b,a,-1]]){const r=p.spin>0?7.5:p.atk>0?6:0;if(r&&as<r+1&&ax<r&&!ally(p,q)&&!(q.hitt>st.t)&&!(q.inv>0)&&Math.abs(a.h-b.h)<4){if(parry(q)&&(st.du||p==me)){q.hitt=st.t+.7;q.cd=2.4;q.spin=.5;q.wu=0;q.wt=null;p.atk=p.spin=0;A.fx('warn');if(p==me){$('up').textContent='見切られた！';$('up').style.color='#ff8a80';ut=1.3}continue}q.hitt=st.t+.8;const dd=Math.sign(dx*e)||1;q.vx=dd*(p.spin>0?38:56);q.v*=.92;const e0=q.en;if(e0<=0)q.v*=.9;hurt(q,(p.spin>0?20:26)*(q==me&&!S.diff?.5:1));q.inv=2.4;if(st.du&&q==st.rv){q.wu=0;q.wt=null;q.cd=Math.max(q.cd,1.2)}const got=q.net?Math.min(q.en,20):e0-q.en;st.hits++;if(q==me)st.hm++;if(RM)struck(q,p);if(!p.net)p.en=Math.min(100,p.en+got);if(p==me)st.ko++;if(p==me){$('up').textContent=(RM&&q.hp?q.hp.n+' に':'')+(got>=1?`命中　エナジー +${Math.round(got)}`:'命中　相手のエナジーは空');$('up').style.color='#7af6ff';ut=1.3}burst(q.g.position,frame(q.s,F).T.clone().multiplyScalar(q.v*.8),12,60,[0xffffff,0xffd21f],.9,.45);if(p==me||q==me){A.fx('hit');st.shake=.5}}}
   if(as<5&&ax<3.4&&Math.abs(a.h-b.h)<2.5){const px=3.4-ax,sg=Math.sign(dx)||(i&1?1:-1);if(px<(5-as)*2.2){a.x-=sg*px/2;b.x+=sg*px/2;const im=3+Math.min(10,Math.abs(a.v*a.ph-b.v*b.ph)*.2);a.vx-=sg*im*(a==me?.25:.7);b.vx+=sg*im*(b==me?.25:.7);if((a==me||b==me)&&!(st.bt>st.t)){st.bt=st.t+.3;A.fx('hit');hurt(a,1);hurt(b,1)}}
    else{const h=ds>0?a:b,o=ds>0?b:a,dv=h.v-o.v;h.s-=(5-as)*(h==me?.1:.5);o.s+=(5-as)*(h==me?.9:.5);h.vx+=(Math.sign(h.x-o.x)||1)*2;if(dv>0){h.v-=dv*(h==me?.12:.5);o.v+=dv*(h==me?.9:.5)}}}}
   }}
@@ -1026,13 +1041,13 @@ function draw(dt){tm+=dt;
   if(c.heal>0&&R01()<dt*30)burst(c.g.position,fw.copy(F.T).multiplyScalar(c.v),1,16,0xffa0e0,.5,.4)}
  // カメラ
  if(st.s=='replay')repCam(dt);
- else if(st.s=='menu'){const p=me.g.position,a=tm*.35+2.4,nw=VW<640&&VH>VW;cam.fov=50;cam.up.set(0,1,0);cam.position.set(p.x+Math.cos(a)*13,p.y+4.6,p.z+Math.sin(a)*13);cam.lookAt(p.x,p.y+.6,p.z);if(nw)shift_(cam,0,24);else if(VW>560)shift_(cam,-Math.min(24,21500/VW),0);else cam.clearViewOffset();cam.updateProjectionMatrix()}
+ else if(st.s=='menu'||st.s=='room'){const p=me.g.position,a=tm*.35+2.4,nw=VW<640&&VH>VW;cam.fov=50;cam.up.set(0,1,0);cam.position.set(p.x+Math.cos(a)*13,p.y+4.6,p.z+Math.sin(a)*13);cam.lookAt(p.x,p.y+.6,p.z);if(nw)shift_(cam,0,24);else if(VW>560)shift_(cam,-Math.min(24,21500/VW),0);else cam.clearViewOffset();cam.updateProjectionMatrix()}
  else if(!me.dead&&!me.fall){if(cam.view)cam.clearViewOffset();const bo=me.boost>0?1:0;st.camd=lerp(st.camd,(S.view?8.5:12.5)+bo*3,1-Math.exp(-dt*5));st.camx=lerp(st.camx,me.x,1-Math.exp(-dt*9));st.cv=lerp(st.cv||0,me.v+bo*30,1-Math.exp(-dt*4));
   const intro=clamp((-1-st.t)/3,0,1),hh=S.view?5:8.8;frame(me.s-st.camd-intro*24,F);surf(F,st.camx,me.h+hh+intro*14,cam.position,n1);frame(me.s+27,F2);surf(F2,lerp(st.camx,me.x,.6)+me.th*8,me.h*.8+2.2,p1,r1);if(me.v>185)st.shake=Math.max(st.shake,(me.v-185)*.0016);
   if(st.shake>0){st.shake-=dt*2;const k=Math.max(0,st.shake)*.9;cam.position.add(V(R01()-.5,R01()-.5,R01()-.5).multiplyScalar(k))}
   frame(me.s,F2);surf(F2,me.x,0,V(),n1);cam.up.lerp(n1,dt?1-Math.exp(-dt*14):1).normalize();cam.lookAt(p1);cam.fov=(64+clamp(st.cv/215,0,1.2)*29)*(ls?.88:1);cam.updateProjectionMatrix()}
  else cam.lookAt(me.g.position);
- for(const c of cars)if(c!=me&&!c.dead)c.g.visible=c.sh.visible=st.s=='menu'||st.s=='replay'||c.g.position.distanceToSquared(cam.position)>70;
+ for(const c of cars)if(c!=me&&!c.dead)c.g.visible=c.sh.visible=st.s=='menu'||st.s=='room'||st.s=='replay'||c.g.position.distanceToSquared(cam.position)>70;
  {const t=st.s=='replay'?RP.t-1.2:st.s=='menu'?tm:st.t;if(T.anim)T.anim(t);
   // 砂嵐・吹雪で視界が狭まる
   const v=wrap(st.s=='replay'?cars[RP.tg].s:me.s);let k=0;for(const z of T.zone)if(z.k=='fog')k=Math.max(k,clamp(Math.min(v-z.a,z.b-v)/160,0,1));T.fk=lerp(T.fk||0,k,dt?1-Math.exp(-dt*3):1);const h=TH[T.def.theme];scene.fog.near=lerp(h.near,20,T.fk);scene.fog.far=lerp(h.far,330,T.fk);if(T.fk>.01||sky.material.transparent){sky.material.transparent=true;sky.material.opacity=1-T.fk*.96;scene.background=scene.fog.color;for(const o of sky.children)o.visible=T.fk<.4}}
@@ -1057,7 +1072,7 @@ function hud(dt){labels(dt);set($('pn'),me.dead?'-':me.rank);const al=cars.filte
 const seg=(id,a,key,cb)=>{const e=$(id),r=()=>{e.innerHTML='';a.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',S[key]==i);b.onclick=()=>{S[key]=i;persist();r();cb&&cb()};e.append(b)})};r();return r};
 const showM=()=>{const i=S.mc=cur,m=MACHINES[i],ok=open_(i);$('no').textContent='No.'+String(i+1).padStart(2,'0');$('mn').textContent=ok?m[0]:'？？？';$('st').innerHTML=['ガード','ブースト','グリップ'].map((n,k)=>`<span>${n}</span><i style="--v:${ok?m[4+k]*20:0}%"></i>`).join('');$('go2').disabled=!ok;$('go2').textContent=!ok?(i==29&&sam()?'決戦では使えない':i==29?'最終決戦に勝つと解放':CUPS.find(c=>c.u?.includes(i)).n+'を制覇で解放'):'この機体で出場';document.querySelectorAll('#gr button').forEach((b,k)=>b.setAttribute('aria-pressed',k==i));stage([[i,!ok]])};
 /* メニュー：杯をえらぶ → 1レースならコースを、グランプリなら内容を表示 */
-let cupMsg='';function menuUI(){const gp=S.mode==1,C=$('cup'),K_=$('course');C.innerHTML=K_.innerHTML='';
+let cupMsg='';function menuUI(){const gp=S.mode==1,C=$('cup'),K_=$('course');C.innerHTML=K_.innerHTML='';if(S.mode==2){const e=S.el;C.hidden=K_.hidden=$('diff').hidden=true;$('ci').innerHTML=`<span class="mr"><span class="big">${e.r}</span> ${TN(e.r)}</span><br>${e.n?`${e.n}戦　優勝${e.w}回　表彰台${e.p}回${e.n>=10?'　最高'+e.hi:`　認定中 ${e.n}/10`}`:'最初の10戦は認定戦で、レートが大きく動く。'}<br>コースは毎回ランダム、終わりなし。レートの近い相手が集まり、順位でレートが上下する。相手は全員CPU。`;return}C.hidden=false;
  const list=gp?[0,1,2,3,4,5,6,7]:sam()?[0,1,2,3,4,5]:[0,1,2,3,4];if(!list.includes(S.cup)||!cupOpen(S.cup))S.cup=0;if(!gp){const o=S.course==DUEL?5:CUPS.findIndex(c=>c.c?.includes(S.course));if(o>=0)S.cup=o}
  for(const i of list){const c=CUPS[i],ok=cupOpen(i),b=document.createElement('button'),z=document.createElement('small'),rk=S.rk[i+'-'+S.diff];b.textContent=ok?c.n:'？？？';z.textContent=!gp||!ok?'':i==5?(sam()?'勝利':'挑戦者求む'):S.hc[i]?'制覇':rk?`最高 ${rk}位`:'';if(gp)b.append(z);b.setAttribute('aria-pressed',S.cup==i);if(!ok)b.className='no';
   b.onclick=()=>{if(!ok){cupMsg=i==5?'5つの杯をすべて「むずかしい」以上で制覇すると開く。':'ラストサムライを手に入れると開く。';$('ci').textContent=cupMsg;return}S.cup=i;if(!gp||c.c)pickC(c.duel?DUEL:c.c?c.c[0]:S.course);else if(c.duel)pickC(S.course);persist();menuUI()};C.append(b)}
@@ -1085,15 +1100,15 @@ function autoGim(t){const p=[...GPOOL[t]].sort(()=>R01()-.5).slice(0,2),N_={jump
 function autoCup(){const th=['city','desert','space','hell','neon','forest','snow','sea'].sort(()=>R01()-.5),A={city:['黄金','夕映え','摩天'],desert:['砂塵','熱風','赤銅'],space:['星屑','重力','真空'],hell:['業火','灰燼','噴煙'],neon:['電光','深夜','虹色'],forest:['若葉','木漏れ日','翠'],snow:['粉雪','樹氷','白銀'],sea:['潮騒','群青','飛沫']},B=['ライン','サーキット','ロード','ハイウェイ','ループ','ウェイ','ルート','街道'].sort(()=>R01()-.5);
  return[0,1,2,3].map(i=>{let g=null,sd=0;const hd=clamp(.12+i*.17+S.diff*.13+R01()*.12,.1,1.1),mix=l=>[...l].sort(()=>R01()-.5),ez=['sweep','ess','open','bank','kink','right','omega'],hv=['hair','sw','snail','chic','helix','right','omega','bank','ess'];while(!g){sd=1+Math.floor(R01()*2147480000);g=genCourse(sd,{hd,m:mix(hd<.4?ez:hv).slice(0,3),s:mix(['narrow','wide','loop','twist','pipe',...(hd>.35?['cliff','cliff','narrow']:[])]).slice(0,2+(hd>.5)),n:6+Math.round(R01()*2),x:R01()<.75?1:0,lo:8800,hi:10600,tries:4000,amp:.7+R01()*1.3})}const t=th[i],a=A[t];return{name:a[R01()*a.length|0]+B[i],note:'自動生成',theme:t,segs:g.segs,hy:g.hy,sd,gm:autoGim(t)}})}
 function load(i){let c=st.gp.c[i];if(typeof c=='object'){COURSES[AUTO]=c;c=AUTO}S.course=c;buildWorld(c)}
-function begin(){A.init();st.rv=null;if(S.mode)st.prev=st.qs=null;if(st.od!=null){S.diff=st.od;st.od=null}const cp=CUPS[S.cup];st.gp=S.mode?{r:0,p:MACHINES.map(()=>0),w:0,l:0,cup:S.cup,duel:cp.duel,c:cp.duel?[DUEL]:cp.rnd?[...Array(DUEL+1)].map((_,i)=>i).sort(()=>R01()-.5).slice(0,4):cp.gen?autoCup():cp.c}:null;if(st.gp){if(cp.duel){st.od=S.diff;S.diff=2}load(0);const a=(cp.duel||S.diff>=2&&S.mc!=29?[29]:[2,4,5,9,11,14,16,17,23,24,26,28]).filter(i=>cp.duel||i!=S.mc);
+function begin(){if(S.mode==2)return rated();A.init();st.rv=null;if(S.mode)st.prev=st.qs=null;if(st.od!=null){S.diff=st.od;st.od=null}const cp=CUPS[S.cup];st.gp=S.mode?{r:0,p:MACHINES.map(()=>0),w:0,l:0,cup:S.cup,duel:cp.duel,c:cp.duel?[DUEL]:cp.rnd?[...Array(DUEL+1)].map((_,i)=>i).sort(()=>R01()-.5).slice(0,4):cp.gen?autoCup():cp.c}:null;if(st.gp){if(cp.duel){st.od=S.diff;S.diff=2}load(0);const a=(cp.duel||S.diff>=2&&S.mc!=29?[29]:[2,4,5,9,11,14,16,17,23,24,26,28]).filter(i=>cp.duel||i!=S.mc);
  $('vh').textContent=cp.duel?'最終決戦':'今回のライバル';$('vp').textContent=cp.duel?`${COURSES[DUEL].name}　1対1、3周勝負`:cp.gen?`${cp.n}　全4戦、すべて初めて走るコース`:cp.rnd?`${cp.n}　どのコースが出るかはお楽しみ`:`${cp.n}　全4戦`;$('go3').textContent=cp.duel?'決戦開始':'第1戦へ';st.rv=cars[a[R01()*a.length|0]];$('v1').textContent=MACHINES[S.mc][0];$('v2').textContent=st.rv.m[0];stage([[S.mc,0],[st.rv.id,0]]);st.s='vs';show(0,0,0);$('vs').hidden=false;A.fx('go');document.activeElement?.blur()}else run()}
-seg('mode',['1レース','グランプリ'],'mode',()=>menuUI());seg('res',['画質：64風','くっきり','高解像度'],'res',size);
-const show=(m,e,h)=>{padOff();for(const b of document.querySelectorAll('#touch button')){K[b.dataset.k]=0;b.classList.remove('on')}$('unl').hidden=$('sel').hidden=$('vs').hidden=$('lob').hidden=true;$('menu').hidden=!m;$('end').hidden=!e;$('hud').hidden=!h;$('touch').hidden=!(h&&touch&&!e);$('tp').hidden=!(h&&touch&&!e)};
+seg('mode',['1レース','グランプリ','レート戦'],'mode',()=>menuUI());seg('res',['画質：64風','くっきり','高解像度'],'res',size);
+const show=(m,e,h)=>{padOff();for(const b of document.querySelectorAll('#touch button')){K[b.dataset.k]=0;b.classList.remove('on')}$('unl').hidden=$('sel').hidden=$('vs').hidden=$('lob').hidden=$('room').hidden=true;$('menu').hidden=!m;$('end').hidden=!e;$('hud').hidden=!h;$('touch').hidden=!(h&&touch&&!e);$('tp').hidden=!(h&&touch&&!e)};
 function run(){for(const k in K)K[k]=0;grid();st.s='race';A.play=true;A.st=0;A.nt=0;recStart();show(0,0,1);document.activeElement?.blur();say('',0);st.msg=COURSES[S.course].name;st.sub=(st.gp?`第${st.gp.r+1}戦　`:'')+(NET.on?'':`${st.gr.indexOf(me.id)+1}番手スタート（${!st.prev?'くじ引き':st.rt?'同じ位置から再挑戦':'前のレースの逆順'}）`);if(T.gm)st.sub=`名物：${T.gm.t}\n`+st.sub;st.mt=3.2}
-function toMenu(){$('rep').hidden=true;$('e2').hidden=false;if(st.od!=null){S.diff=st.od;st.od=null}if(S.course==AUTO||S.course==DUEL&&!sam()){S.course=S.cup<5?CUPS[S.cup].c[0]:0;buildWorld(S.course)}if(NET.room)leaveRoom();NET.on=false;if(!S.un.includes(S.mc))S.mc=S.un[0];cur=S.mc;st.gp=null;st.rv=null;st.s='menu';A.play=false;A.eng(0,0,0);show(1,0,0);grid();menuUI()}
+function toMenu(){leaveRated();$('e2').textContent='メニューへ';$('rep').hidden=true;$('e2').hidden=false;if(st.od!=null){S.diff=st.od;st.od=null}if(S.course==AUTO||S.course==DUEL&&!sam()){S.course=S.cup<5?CUPS[S.cup].c[0]:0;buildWorld(S.course)}if(NET.room)leaveRoom();NET.on=false;if(!S.un.includes(S.mc))S.mc=S.un[0];cur=S.mc;st.gp=null;st.rv=null;st.s='menu';A.play=false;A.eng(0,0,0);show(1,0,0);grid();menuUI()}
 let act=()=>{};
 const row=(n,c,x)=>`<div class="${c==me?'me':c==st.rv?'rv':''}"><span>${n}</span><span>${c.m[0]}</span><span>${x}</span></div>`;
-function results(){if(NET.on){rank();NET.prev=st.order.map(c=>c.id);return netEnd()}rank();st.s='end';A.play=false;A.eng(0,0,0);show(0,1,0);$('e2').hidden=false;$('e3').hidden=REC.n<40;const dead=!me.fin;st.pm=me.id;st.rt=dead;st.prev=dead?[...st.gr].reverse():st.order.map(c=>c.id); // リタイアは同じ並びでやり直し
+function results(){if(RM&&!NET.on)return ratedEnd();if(NET.on){rank();NET.prev=st.order.map(c=>c.id);return netEnd()}rank();st.s='end';A.play=false;A.eng(0,0,0);show(0,1,0);$('e2').hidden=false;$('e3').hidden=REC.n<40;const dead=!me.fin;st.pm=me.id;st.rt=dead;st.prev=dead?[...st.gr].reverse():st.order.map(c=>c.id); // リタイアは同じ並びでやり直し
  $('eh').textContent=me.rank==1?'優勝':me.rank+'位';$('es').textContent=`タイム ${fmt(me.time)}　最速ラップ ${fmt(me.best)}　命中 ${st.ko}回`+(S.course!=AUTO?`　自己ベスト ${fmt(S.best[bk(S.course)]||me.time)}`:'');
  let L=st.order.map((c,i)=>row(i+1,c,c.dead?'リタイア':c.fin?fmt(c.time):'走行中')).slice(0,st.du?2:N);$('e1').textContent='もう一度走る';act=run;
  if(st.gp){const g=st.gp;st.order.forEach((c,i)=>{if(!c.dead)g.p[c.id]+=i==0?100:Math.max(0,96-i*3)});const win=st.rv.dead||me.rank<st.rv.rank;win?g.w++:g.l++;const o=[...cars].sort((a,b)=>g.p[b.id]-g.p[a.id]);L=o.map((c,i)=>row(i+1,c,g.p[c.id]+'点'));const r=o.indexOf(me)+1;
@@ -1107,9 +1122,88 @@ function reveal(a,then){let i=0;const f=()=>{const m=MACHINES[a[i]];$('un').text
  st.s='unl';show(0,0,0);$('unl').hidden=false;f();$('ub').onclick=()=>{if(++i<a.length)f();else then()}}
 /* 5つの杯をすべて制覇した直後 */
 function challenge(){S.mode=1;S.cup=5;if(!open_(S.mc))S.mc=0;cur=S.mc;persist();begin();$('vh').textContent='挑戦状';$('vp').textContent=`すべての杯を制した者へ。${COURSES[DUEL].name}にて待つ　―ラストサムライ`}
-function pause(){if(NET.on)return netPause();st.s='pause';$('e2').hidden=false;A.play=false;A.eng(0,0,0);$('end').hidden=false;$('touch').hidden=true;$('tp').hidden=true;padOff();$('e3').hidden=true;$('eh').textContent='一時停止';$('es').textContent='';$('tbl').innerHTML='';$('e1').textContent='続ける';act=resume}
+function pause(){if(NET.on)return netPause();st.s='pause';$('e2').hidden=false;A.play=false;A.eng(0,0,0);$('end').hidden=false;$('touch').hidden=true;$('tp').hidden=true;padOff();$('e3').hidden=true;$('eh').textContent='一時停止';$('es').textContent='';$('tbl').innerHTML='';$('e1').textContent='続ける';$('e2').textContent=RM&&!me.fin?'棄権する（最下位扱い）':'メニューへ';act=resume}
 function resume(){A.init();st.s='race';A.play=true;for(const k in K)K[k]=0;show(0,0,1);document.activeElement?.blur()}
-if(!Object.keys(S.best).length)$('kd').open=true;{const f=$('fs'),d=document.documentElement;if(touch&&document.fullscreenEnabled&&d.requestFullscreen){f.hidden=false;f.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await d.requestFullscreen({navigationUI:'hide'});await screen.orientation?.lock?.('landscape')}}catch(e){}};document.addEventListener('fullscreenchange',()=>{f.textContent=document.fullscreenElement?'全画面をやめる':'全画面にする';size()})}}$('start').onclick=toSelect;$('go2').onclick=enter;$('bk').onclick=toMenu;$('go3').onclick=run;$('e1').onclick=()=>act();$('e2').onclick=toMenu;$('e3').onclick=()=>repOpen();$('tp').onclick=pause;
+if(!Object.keys(S.best).length)$('kd').open=true;{const f=$('fs'),d=document.documentElement;if(touch&&document.fullscreenEnabled&&d.requestFullscreen){f.hidden=false;f.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await d.requestFullscreen({navigationUI:'hide'});await screen.orientation?.lock?.('landscape')}}catch(e){}};document.addEventListener('fullscreenchange',()=>{f.textContent=document.fullscreenElement?'全画面をやめる':'全画面にする';size()})}}$('start').onclick=toSelect;$('go2').onclick=enter;$('bk').onclick=()=>RM?room():toMenu();$('go3').onclick=run;$('e1').onclick=()=>act();$('e2').onclick=toMenu;$('e3').onclick=()=>repOpen();$('tp').onclick=pause;
+
+/* ===== レート戦：コースが毎回変わるエンドレス。相手は全員CPUだが、人間の癖をまねる =====
+   ・操作はキーの「押す／離す」だけ。見てから手が動くまでに遅れがあり、ときどき見落とす、切りすぎる
+   ・後ろに付かれると焦り、当てられると根に持つ。ブーストの使い方や攻撃の好き嫌いは人それぞれ
+   ・機体の性能はプレイヤーと同じ。強さの差は腕（正確さ、遅れ、ミスの数）だけ */
+const NAMES='ゆうき,たけし,みかん大臣,ねこぱんち,しろくま,kaito,あおい,マサ,ぽんず,tomo_racer,りんご飴,ハヤテ丸,おもち,sora,けんちゃん,つばめ号,Rin,寝不足,もやし,がんも,ryo,きなこ,ゼロから,夜更かし組,Mike,たぬき寝入り,うどん,そば派,こたつ番長,なぎ,カレー部,haru,メロン,とんかつ,ひよこ豆,Leo,さすらい人,からあげ,てつや,まめしば,あずき,yuzu,ほうじ茶,ポン酢,ながれぼし,ぶんちょう,だいふく,K2,すずめ,おにぎり,かつお,saku,バナナ丸,ペンギン係,みそ汁,つくね,のんびり屋,最後尾,一番星,むぎちゃ,ごまだれ,ナッツ,Jin,いくら,へいた,ころね,わらび餅,シロップ,たまご,えびす,とまと,あまなつ,mizu,わさび,しんじ,ちくわ,らっきょ,はちみつ,どんぐり,くじら雲,まさお,ニボシ,ふうりん,梅干し,taka,もなか,ほたて,ゆず胡椒,ぬりかべ君,おかゆ,なつき,rei,こんぶ,ジャム,はんぺん,さば味噌,もも,よもぎ,kei,しめじ,たいやき,なめこ,ロク,みぞれ,ヨシ,ころっけ,ラムネ,すだち,naru,あんこ'.split(',');
+const TIER=[[0,'ビギナー','#b8c0d0'],[1200,'ブロンズ','#e09a60'],[1400,'シルバー','#d4e0f0'],[1600,'ゴールド','#ffd21f'],[1800,'プラチナ','#7af0e0'],[2000,'ダイヤ','#8ac8ff'],[2200,'マスター','#ff8af0'],[2450,'マッハ','#ff6a50']],tier=r=>TIER.reduce((a,t)=>r>=t[0]?t:a);
+const TOP=2300,can=r=>clamp(.2+(r-600)/(TOP-600)*.8,0,1),gs=()=>{let a=0;for(let i=0;i<6;i++)a+=R01();return(a-3)*1.41};let RM=null;
+const any=a=>a[R01()*a.length|0];
+function persona(r,used){let n,k=0;do n=any(NAMES);while(used.has(n)&&k++<400);used.add(n);r=Math.round(clamp(r,350,TOP+60));const q=R01();return{n,r,sk:r,ag:q<.3?R01()*.15:q<.75?.25+R01()*.4:.7+R01()*.3,hot:R01(),nv:R01(),bs:any([0,0,1,2]),sd:R01()*2-1,talk:R01(),gm:0,js:0}}
+/* レースごとの準備。腕前に、その日の調子（±）が乗る */
+function sit(c,p){c.hp=p;if(!p)return;const u=can(p.sk+gs()*70);p.u=u;c.ace=0;c.nk=p.n;c.s0=.12+.88*Math.pow(u,.8);c.pace=.9+.11*Math.pow(u,.8);c.mx=(1-u)*.8*R01()+R01()*.3;c.ox=(R01()*2-1)*(1.2+3.4*(1-u));c.k0=u;c.ag=p.ag;
+ p.lag=.025+.125*(1-u)+R01()*.02;p.rt=.04+R01()*.16+(1-u)*.35*R01();p.q=[];p.e=0;p.k=0;p.kt=0;p.sl=0;p.sk_=0;p.g=null;p.gt=0;p.hold=.062+.04*(1-u);p.an=.35+.65*Math.pow(u,.7)}
+/* 仕返し：当ててきた相手が近くにいる間は、横に並びにいく */
+function whim(c,tx,lim){const p=c.hp,g=p.g;if(!g||p.gt<st.t||g.dead||g.fall||g.fin)return tx;const d=g.s-c.s;if(d<-9||d>75)return tx;return d<14?lerp(tx,g.x+(Math.sign(c.x-g.x)||1)*5,.75):lerp(tx,g.x,.5)}
+const mad=(p,q)=>p.hp?(p.hp.g==q&&p.hp.gt>st.t?5:1)*(q==me?1+p.hp.gm*.6:1):1;
+function struck(q,p){const h=q.hp;if(p==me&&h)h.gm=Math.min(4,h.gm+1);if(!h)return;h.sl=Math.max(h.sl,.15+(1-h.u)*.35);if(R01()<.25+h.hot*.75){h.g=p;h.gt=st.t+10+h.hot*30}if(p==me)h.by=1;}
+function pilot(c,dt){const p=c.hp,u=p.u;think(c,dt);c.st_=c.steer;
+ // 目で見てから手が動くまでの遅れ
+ p.q.push([st.t,c.steer,c.gas]);while(p.q.length>1&&p.q[1][0]<=st.t-p.lag)p.q.shift();let a=p.q[0][1],gas=p.q[0][2];
+ // うっかり：見落とし、切りすぎ、よそ見。背後に付かれるほど、混んでいるほど増える
+ if(p.sl>0){p.sl-=dt;a=p.sm==1?0:p.sm==2?p.ls:a}else{const pr=(c.bk?1+p.nv*1.2:1)*(1+(c.cr||0)*.12)*(c.lap>=LAPS&&c.rank<=3?1.25:1);if(st.t>2&&R01()<dt*pr*(.006+.075*Math.pow(1-u,1.4))){p.sm=R01()<.45?1:R01()<.7?2:3;p.ls=p.k||Math.sign(a);p.sl=p.sm==3?0:.12+R01()*(.12+.3*(1-u));if(p.sm==3)c.nq=(R01()*2-1)*(4+9*(1-u)),c.nt=.7}}
+ if(c.cliff&&(u>.45||Math.abs(c.x)>F.w-7)){a=c.steer;p.kt=Math.min(p.kt,.02);if(Math.abs(a)>.75){p.k=0;p.e=Math.sign(a)*.1}} // 崖では集中して、遅れずに操作する
+ // キーは全開か、離すか。細かく叩いて曲がる量を作る
+ p.kt-=dt;p.e=clamp(p.e+(a-p.k)*dt,-.12,.12);if(p.kt<=0){const k=p.e>.02?1:p.e<-.02?-1:0;if(k!=p.k){p.k=k;p.kt=p.hold*(.7+R01()*.6)}}
+ c.steer=p.k;if(u>.35&&T.hole.length){const w=wrap(c.s);for(const h of T.hole){const g=wrap(h.a-w);if(g<190||w>=h.a-1&&w<h.b)c.steer=c.st_}} // 床が消える所の手前では、慎重に細かく合わせる
+ c.gas=gas&&st.t>p.rt;
+ // ブーストの癖：1 すぐ使う、2 最終周まで取っておく
+ if(c.lap>=2&&!(c.boost>.1)&&!c.cliff&&Math.abs(F.kh)<.004&&p.bs==1&&c.en>c.bc+4+u*18&&R01()<dt*1.2)doBoost(c);
+ // 届かない空振り
+ if(c.cd<=0&&p.ag>.3&&c.s>T.L*.8&&!c.cliff&&R01()<dt*.5*(1-u*.8)*p.ag){const n=c.nx||(p.g&&p.gt>st.t?p.g:null);if(n&&!ally(c,n)&&n!=me&&Math.abs(n.s-c.s)<13&&Math.abs(n.x-c.x)<12&&!(c.wu>0))attack(c,Math.sign(n.x-c.x)||1)}}
+/* スタートが1つ後ろになるごとに、レート11点ぶん不利とみなす（同じ腕どうしで走らせて測った値） */
+const SLOT=11,elo=(a,i,k)=>{let e=0;for(let j=0;j<a.length;j++)if(j!=i)e+=1/(1+Math.pow(10,(a[j]-a[i])/400));return k*((a.length-1-i)-e)/(a.length-1)},KF=()=>S.el.n<4?420:S.el.n<10?240:110;
+/* 部屋づくり：最初は全員を集め、2戦目からは何人かが入れ替わる */
+function seatRoom(){const r=S.el.r,P=RM.ps,used=new Set(P.filter(Boolean).map(p=>p.n)),mk1=()=>persona(r+gs()*170,used);
+ if(RM.pm!=null&&RM.pm!=S.mc){P[RM.pm]=P[S.mc];P[S.mc]=null;if(st.prev){const a=st.prev.indexOf(RM.pm),b=st.prev.indexOf(S.mc);[st.prev[a],st.prev[b]]=[st.prev[b],st.prev[a]];st.pm=S.mc}}
+ const out=[],inn=[];for(let i=0;i<N;i++){if(i==S.mc){P[i]=null;continue}const p=P[i];if(!p){P[i]=mk1();continue}
+  if(RM.fresh&&R01()<.1+(Math.abs(p.r-r)>330?.6:0)+(p.js>7?.1:0)){out.push(p.n);P[i]=mk1();inn.push(P[i].n)}}
+ RM.pm=S.mc;return[out,inn]}
+const SAY={hi:['よろしく','よろしくお願いします','よろ','お願いしまーす','今日も走るぞ','負けないよ','久々にやる','手が冷たい','勝ったら寝る','あと1戦だけ','よろしくー！'],
+ gg:['おつ','おつかれさま','gg','ナイスレース','惜しかった','もう1回！','最後やられたw','今のは熱かった','くやしい','ブースト残しすぎた','壁とお友達だった','3周目が全部だった','次こそ'],
+ win:['よっしゃ','やった！','今日いけるかも','逃げ切った','ラスト怖かった'],top:['{me}さん速い','{me}強すぎ','{me}さんのライン真似するわ','{me}に全然追いつけん'],
+ mad:['{me}さん、さっきの当たり覚えてますよ','{me}次は当て返すからな','{me}にやられたw','{me}さん攻撃うますぎ'],
+ crs:['{c}きた','{c}好き','{c}苦手なんだよな','{g}こわい','{g}でいつも事故る','ここ初めてかも'],ok:['いえいえ','いいよw','気にしないで','ゲームだしw'],re:['よろしくー','よろ！','お手柔らかに'],th:['ありがとう','どうも！','そちらこそ']};
+function talk(who_,t,c){if(!RM)return;RM.log.push([who_,t,c||'']);if(RM.log.length>40)RM.log.shift();if(!$('room').hidden)chat()}
+const fill=t=>t.replace('{me}',S.nick||MACHINES[S.mc][0]).replace('{c}',COURSES[S.course].name).replace('{g}',(T.gm?.t||'名物').slice(0,14));
+function chat(){const L=$('rlog');L.innerHTML=RM.log.slice(-(ls?4:6)).map(([a,b,c])=>`<div class="${c}">${a?`<b>${esc(a)}</b>　`:''}${esc(b)}</div>`).join('')}
+const people=()=>RM.ps.filter(Boolean);
+function plan_(k,n,d0,d1){for(let i=0;i<n;i++){const p=any(people().filter(p=>p.talk>.35));if(p)RM.tl.push([RM.t+d0+R01()*(d1-d0),p,any(SAY[k])])}}
+function rated(){A.init();st.gp=null;st.rv=null;if(!RM){RM={ps:Array(N).fill(null),n:0,log:[],tl:[],t:0,re:[],pm:null,fresh:0};S.od=S.diff;S.diff=2;st.prev=st.qs=null;RM.new=1}room()}
+/* 待合室 */
+function room(){const pc=RM.re;if(RM.fresh||RM.new){const c=[...Array(DUEL)].map((_,i)=>i).filter(i=>!pc.includes(i));S.course=any(c);pc.push(S.course);if(pc.length>12)pc.shift();RM.n++}
+ const[out,inn]=seatRoom();if(RM.fresh||RM.new||T.def!=COURSES[S.course])buildWorld(S.course);grid();st.s='room';show(0,0,0);$('room').hidden=false;RM.t=0;RM.cd=20;RM.tl=[];
+ if(RM.new){talk('',`部屋に入りました（30人）`,'sy');plan_('hi',3,.8,6)}else if(RM.fresh){out.forEach((n,i)=>RM.tl.push([.3+i*.35,null,n+' が退室']));inn.forEach((n,i)=>RM.tl.push([1.6+i*.6,null,n+' が入室']))}
+ if(RM.fresh||RM.new){plan_('crs',1+(R01()<.5),2,9)}RM.new=RM.fresh=0;roomUI();$('rmgo').focus?.({preventScroll:true})}
+const TN=r=>{const t=tier(r);return`<b style="color:${t[2]}">${t[1]}</b>`};
+function roomUI(){const e=S.el,c=COURSES[S.course];$('rmc').textContent=`第${RM.n}戦　${c.name}`;$('rmn').textContent=`名物：${T.gm?.t||'なし'}　・　${st.prev?'前のレースの逆順':'くじ引き'}で${st.gr.indexOf(me.id)+1}番手スタート`;
+ $('rmr').innerHTML=`<span class="big">${e.r}</span> ${TN(e.r)}${e.n<10?`<small>認定中 ${e.n}/10</small>`:`<small>最高 ${e.hi}</small>`}`;
+ const a=[[S.nick||'あなた',e.r,1],...people().map(p=>[p.n,p.r,0,p.gm])].sort((x,y)=>y[1]-x[1]);$('rml').innerHTML=a.map(([n,r,m,g])=>`<div class="${m?'me':g?'rv':''}"><span>${esc(n)}</span><i style="color:${tier(r)[2]}">${r}</i></div>`).join('');chat()}
+function roomTick(dt){RM.t+=dt;RM.cd-=dt;for(const x of RM.tl.filter(x=>x[0]<=RM.t)){RM.tl.splice(RM.tl.indexOf(x),1);if(!x[1])talk('',x[2],'sy');else if(RM.ps.includes(x[1]))talk(x[1].n,fill(x[2]))}
+ set($('rmgo'),`出走（${Math.max(0,Math.ceil(RM.cd))}）`);if(RM.cd<=0)runRated()}
+function runRated(){if(!RM||st.s!='room')return;run();st.sub=`レート戦　第${RM.n}戦\n`+st.sub}
+function stamp(k){if(!RM||RM.st>performance.now()-1200)return;RM.st=performance.now();talk(S.nick||'あなた',['よろしく！','ナイス！','ごめん！'][k],'me');const re=(l,n)=>{for(let i=0;i<n;i++){const p=any(l);if(p)RM.tl.push([RM.t+1+R01()*3,p,any(SAY[['re','th','ok'][k]])])}},P=people().filter(p=>p.talk>.3);
+ if(k==2){const m=P.filter(p=>p.gm);for(const p of people())p.gm=Math.max(0,p.gm-2);if(m.length)re(m,1)}else if(R01()<.7)re(P,1+(R01()<.3))}
+/* 結果：29人それぞれとの勝ち負けからレートを動かす */
+function score(rk){const e=S.el,O=st.order,R=O.map(c=>(c==me?e.r:c.hp.r)+(14.5-st.gr.indexOf(c.id))*SLOT),k=KF(),d=O.map((c,i)=>Math.round(elo(R,c==me&&rk!=null?rk:i,c==me?k:60)));O.forEach((c,i)=>{if(c==me)return;c.hp.dl=d[i];c.hp.r=clamp(c.hp.r+d[i],300,TOP+150);c.hp.js++});
+ const i=O.indexOf(me),o=e.r;e.r=Math.max(100,o+d[i]);e.n++;e.hi=Math.max(e.hi,e.n>=10?e.r:0);const r=rk!=null?rk+1:me.rank;if(r==1)e.w++;if(r<=3)e.p++;e.h.push(e.r);if(e.h.length>30)e.h.shift();persist();return[o,e.r]}
+const dl_=d=>d>0?'+'+d:d<0?'−'+-d:'±0';
+function ratedEnd(){rank();st.s='end';A.play=false;A.eng(0,0,0);show(0,1,0);$('e2').hidden=false;$('e2').textContent='部屋を出る';$('e3').hidden=REC.n<40;st.pm=me.id;st.rt=0;st.prev=st.order.map(c=>c.id);
+ const[a,b]=score(),ta=tier(a),tb=tier(b),e=S.el;RM.fresh=1;$('eh').textContent=me.rank==1?'優勝':me.rank+'位';
+ $('es').innerHTML=`<div class="rr"><span class="big">${a} → <b style="color:${b>=a?'var(--y)':'#ff8a80'}">${b}</b></span><span>${dl_(b-a)}　${TN(b)}${ta!=tb?(b>a?'に昇格':'に降格'):''}${e.n==10?'　認定完了':e.n<10?`　認定中 ${e.n}/10`:''}</span>${graph(e.h)}</div>タイム ${fmt(me.time)}　命中 ${st.ko}回　通算${e.n}戦　優勝${e.w}回　表彰台${e.p}回`;
+ $('tbl').innerHTML=st.order.map((c,i)=>`<div class="${c==me?'me':c.hp?.by?'rv':''}"><span>${i+1}</span><span>${c==me?esc(S.nick||'あなた'):who(c)}</span><span>${c==me?b+' ('+dl_(b-a)+')':c.hp.r+' ('+dl_(c.hp.dl)+')'}</span></div>`).join('');
+ RM.t=0;const w=st.order[0];if(w.hp&&w.hp.talk>.3)talk(w.hp.n,any(SAY.win));for(let i=0;i<2;i++){const p=any(people());if(p!=w.hp)talk(p.n,any(SAY.gg))}
+ {const m=people().filter(p=>p.by&&p.hot>.35);if(m.length)talk(any(m).n,fill(any(SAY.mad)));else if(me.rank<=3)talk(any(people()).n,fill(any(SAY.top)))}for(const p of people()){p.by=0;if(!(R01()<.5))p.gm=Math.max(0,p.gm-1)}
+ $('e1').textContent='次のレースへ';act=rated}
+function graph(h){if(h.length<2)return'';const a=Math.min(...h)-20,b=Math.max(...h)+20;return`<svg viewBox="0 0 160 44" width="160" height="44" aria-label="レートの推移"><polyline fill="none" stroke="#36e0d0" stroke-width="3" points="${h.map((v,i)=>(4+i/(h.length-1)*152).toFixed(1)+','+(40-(v-a)/(b-a)*36).toFixed(1)).join(' ')}"/></svg>`}
+/* 部屋を出る。レース中なら棄権で最下位扱い */
+function leaveRated(){if(!RM)return;if(st.s=='pause'&&st.t>0&&!me.fin){rank();const O=st.order;O.push(O.splice(O.indexOf(me),1)[0]);score()}RM=null;S.diff=S.od??S.diff;delete S.od;st.prev=st.qs=null;for(const c of cars){c.hp=null;c.nk=''}persist()}
+$('rmgo').onclick=runRated;$('rmm').onclick=toSelect;$('rmx').onclick=()=>toMenu();document.querySelectorAll('#rmst button').forEach((b,i)=>b.onclick=()=>stamp(i));
 
 /* ===== ネット対戦 =====
    ゲーム用のサーバーなし。同じ合言葉の人の presence だけで同期する。
@@ -1225,7 +1319,7 @@ function repOpen(){if(REC.n<40)return;A.init();if(T.cams==null)T.cams=placeCams(
 function repClose(){st.s='end';$('rep').hidden=true;$('end').hidden=false;A.play=false;A.eng(0,0,0);world.ln.visible=!!S.ln;cam.up.set(0,1,0)}
 function repSeek(t){RP.t=clamp(t,0,repEnd());RP.ci=-1;RP.jump=1}
 function repTarget(d){const o=[...cars].filter(c=>!c.dead).sort((a,b)=>b.s-a.s),i=o.findIndex(c=>c.id==RP.tg);RP.tg=o[((i<0?0:i+d)+o.length)%o.length].id;RP.ci=-1;repUI()}
-function repUI(){$('rp').textContent=RP.play?'停止':'再生';$('rs').textContent='×'+RP.sp;$('rm').textContent=['中継カメラ','追走カメラ','上空カメラ'][RP.mode];$('rn').textContent=cars[RP.tg].m[0]}
+function repUI(){$('rp').textContent=RP.play?'停止':'再生';$('rs').textContent='×'+RP.sp;$('rm').textContent=['中継カメラ','追走カメラ','上空カメラ'][RP.mode];$('rn').textContent=cars[RP.tg].nk||cars[RP.tg].m[0]}
 function replay(dt){const run=RP.play?dt*RP.sp:0;RP.t+=run;if(RP.t>=repEnd()){RP.t=repEnd();if(RP.play){RP.play=false;repUI()}}
  const w=N*REC.F,q=RP.t/REC.dt,i=Math.min(REC.n-2,Math.floor(q)),u=clamp(q-i,0,1),B=REC.buf;
  for(let n=0;n<N;n++){const c=cars[n],a=i*w+n*REC.F,b=a+w,f=B[a+5]|0,big=Math.abs(B[b]-B[a])>60;const e=big?0:u;c.v=big?0:(B[b]-B[a])/REC.dt;c.s=lerp(B[a],B[b],e);c.x=lerp(B[a+1],B[b+1],e);c.h=lerp(B[a+2],B[b+2],e);c.th=lerp(B[a+3],B[b+3],e);c.ss=lerp(B[a+4],B[b+4],e);c.fall=0;c.en=100;c.pk=0;
@@ -1251,8 +1345,8 @@ let last=0;function loop_(t){NET.tick=t;requestAnimationFrame(loop_);if(window._
  if(NET.on&&st.s=='end'){const n=Math.max(1,Math.ceil(dt/.0167));for(let i=0;i<n;i++)sim(dt/n)}
  if(NET.on&&(st.s=='race'||st.s=='end'))netSend(dt);
  if(st.s=='race'){const n=Math.max(1,Math.ceil(dt/.0167));for(let i=0;i<n&&st.s=='race';i++)sim(dt/n);A.eng(me.dead?0:me.v,me.boost>0?1:0,!me.dead);A.music();hud(dt)}
- if(st.s=='select'||st.s=='vs'||st.s=='lobby'||st.s=='unl')garage(dt);else if(st.s=='replay'){replay(dt);ren.render(scene,cam)}else if(st.s!='pause'){draw(st.s=='end'?0:dt);ren.render(scene,cam)}}
+ if(st.s=='room'){roomTick(dt)}if(st.s=='select'||st.s=='vs'||st.s=='lobby'||st.s=='unl')garage(dt);else if(st.s=='replay'){replay(dt);ren.render(scene,cam)}else if(st.s!='pause'){draw(st.s=='end'?0:dt);ren.render(scene,cam)}}
 size();addEventListener('resize',fit);buildWorld(S.course);grid();lab();CL.init();{const m=/^#room=([a-z0-9]{1,12})$/.exec(location.hash);if(m){toLobby();$('cd').value=m[1];NET.msg='招待された部屋の合言葉を入れておきました。名前を入れて「入る」を押してください。';lobby()}}requestAnimationFrame(loop_);
-window.__m={CL,persist,GIM,CUPS,COURSES,genCourse,autoCup,load,reveal,challenge,menuUI,toMenu,ally,REC,RP,repOpen,repSeek,repClose,repTarget,replay,placeCams,think,get F(){return F},NET,toLobby,simAI(dt){me.ai=1;const o=st.fin;st.s='race';sim(dt);st.fin=0;st.s='race'},toSelect,enter,garage,results,S,st,cars,K,hitK,get me(){return me},get T(){return T},sim,draw,hud,buildWorld,grid,run,begin,think,frame,mk,render:()=>ren.render(scene,cam),info:()=>ren.info.render,A};
+window.__m={get RM(){return RM},set RM(v){RM=v},persona,sit,elo,can,rated,runRated,room,score,ratedEnd,TOP,CL,persist,GIM,CUPS,COURSES,genCourse,autoCup,load,reveal,challenge,menuUI,toMenu,ally,REC,RP,repOpen,repSeek,repClose,repTarget,replay,placeCams,think,get F(){return F},NET,toLobby,simAI(dt){me.ai=1;const o=st.fin;st.s='race';sim(dt);st.fin=0;st.s='race'},toSelect,enter,garage,results,S,st,cars,K,hitK,get me(){return me},get T(){return T},sim,draw,hud,buildWorld,grid,run,begin,think,frame,mk,render:()=>ren.render(scene,cam),info:()=>ren.info.render,A};
 }
 </script></body></html>
