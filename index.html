@@ -66,37 +66,35 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
  <div id="cor" class="big"></div><div id="sub"></div><div id="msg" class="big"></div>
 </div>
 <div id="touch" hidden>
- <div id="pad" aria-label="ハンドル"><i id="kn"></i><span>◀</span><span>▶</span></div>
- <button data-k="boost" class="b3">ブースト</button><button data-k="drift" class="b4">ドリフト</button><button data-k="down" class="b8">ブレーキ</button>
+ <div id="pad"><i data-d="left" role="button" aria-label="左に曲がる">◀</i><i data-d="right" role="button" aria-label="右に曲がる">▶</i></div>
  <button data-k="sl" class="b6">左<br>攻撃</button><button data-k="spin" class="b5">スピン</button><button data-k="sr" class="b7">右<br>攻撃</button>
+ <button data-k="boost" class="b3">ブースト</button>
 </div>
 <style>
-#touch button{border-radius:50%;line-height:1.15;-webkit-touch-callout:none}#touch .b3{background:#c81e1099;font-size:17px}#touch .b4{background:#0a7f8c99}#touch .no{opacity:.42}
-#pad{position:absolute;pointer-events:auto;touch-action:none;left:12px;bottom:20px;width:170px;height:112px;border:2px solid #fff;border-radius:56px;background:#0006;display:flex;justify-content:space-between;align-items:center;padding:0 16px;font-size:26px}
-#pad span{position:relative;opacity:.85}#kn{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:#fff5;border:2px solid #fff;will-change:transform}#pad.on #kn{background:var(--y)}
-.b3{right:8px;bottom:20px;width:92px!important;height:92px!important}.b4{right:108px;bottom:20px;width:76px!important;height:76px!important}.b8{right:20px;bottom:122px}.b6{right:166px;bottom:204px}.b5{right:92px;bottom:204px}.b7{right:18px;bottom:204px}
-@media(orientation:portrait){.touch #tp{left:8px;right:auto;top:calc(75vw + 10px)}}
+.touch{--sl:max(14px,env(safe-area-inset-left));--sr:max(12px,env(safe-area-inset-right));--sb:max(10px,env(safe-area-inset-bottom))}
+/* 縦に持っていても、画面の中身を右に90度回して必ず横向きで見せる（画面の上側が左になる） */
+.rot{position:absolute;left:0;top:0;transform-origin:0 0;--sl:max(14px,env(safe-area-inset-top));--sr:max(12px,env(safe-area-inset-bottom));--sb:max(10px,env(safe-area-inset-left))}
+#touch button{border-radius:50%;line-height:1.15;-webkit-touch-callout:none;width:66px;height:66px;font-size:13px}#touch .no{opacity:.42}
+/* ハンドル：見た目より広い範囲で反応する。指を離さず左右に滑らせてもよい */
+#pad{position:absolute;pointer-events:auto;touch-action:none;left:0;bottom:0;padding:16px 26px var(--sb) var(--sl);display:flex;gap:10px}
+#pad i{width:104px;height:104px;border:2px solid #fff;border-radius:22px;background:#0007;display:grid;place-items:center;font-size:38px;font-style:normal;line-height:1}#pad i.on{background:var(--y);color:#2a0f45}
+#touch .b3{right:var(--sr);bottom:var(--sb);width:218px;height:84px;border-radius:26px;background:#c81e1099;font-size:22px}
+.b7{right:var(--sr);bottom:calc(var(--sb) + 94px)}.b5{right:calc(var(--sr) + 76px);bottom:calc(var(--sb) + 94px)}.b6{right:calc(var(--sr) + 152px);bottom:calc(var(--sb) + 94px)}
 .touch:not(.ls):not(.small) #spd{top:104px;bottom:auto}.touch:not(.ls):not(.small) #map{bottom:150px}.touch:not(.ls):not(.small) #tp{right:auto;left:12px;top:44%}
-.touch.small #spd{bottom:auto;top:150px}.touch.small #powbox span{white-space:nowrap;font-size:22px}.touch.small #lapbox{font-size:26px}
 /* ===== スマホ横画面：画面いっぱいに表示し、両手の親指で届く配置にする ===== */
-.ls{--sl:max(14px,env(safe-area-inset-left));--sr:max(12px,env(safe-area-inset-right));--sb:max(10px,env(safe-area-inset-bottom))}
-.ls #pad{left:var(--sl);bottom:var(--sb);width:200px;height:104px;border-radius:52px}
-.ls #touch button{width:56px;height:56px;font-size:12px}
-.ls .b3{right:var(--sr);bottom:var(--sb);width:92px!important;height:92px!important}.ls .b4{right:calc(var(--sr) + 100px);bottom:var(--sb);width:74px!important;height:74px!important}.ls .b8{right:calc(var(--sr) + 182px);bottom:var(--sb)}
-.ls .b7{right:var(--sr);bottom:calc(var(--sb) + 100px)}.ls .b5{right:calc(var(--sr) + 64px);bottom:calc(var(--sb) + 100px)}.ls .b6{right:calc(var(--sr) + 128px);bottom:calc(var(--sb) + 88px)}
 .ls #tp{left:auto;right:var(--sr);top:8px;min-height:40px;padding:4px 10px;font-size:13px}
 .ls #pos{left:var(--sl);top:4px;font-size:46px}.ls #riv{left:var(--sl);top:52px;font-size:11px;line-height:1.35}
-.ls #map{left:calc(var(--sl) + 2px);bottom:calc(var(--sb) + 112px);width:78px;height:78px}
+.ls #map{left:calc(var(--sl) + 2px);bottom:calc(var(--sb) + 116px);width:78px;height:78px}
 .ls #lapbox{right:calc(var(--sr) + 92px);top:6px;font-size:12px;line-height:1.25}.ls #lapbox b{font-size:1.5em}
 .ls #spd{right:var(--sr);top:54px;bottom:auto;font-size:30px}
 .ls #powbox{top:10px;width:min(34cqw,300px)}.ls #pow{height:13px}.ls #powbox span{font-size:11px;white-space:nowrap}
 .ls #cor{top:46px;font-size:30px}.ls #msg{top:26%;font-size:52px}.ls #sub{top:19%;font-size:14px;line-height:1.35}.ls #up{bottom:16px;font-size:18px}.ls #wa{font-size:20px;padding:6px 10px}.ls #chk{font-size:14px}.ls .tag{font-size:11px}
-@media(max-height:345px){.ls #riv>div:not(.me):not(.rv){display:none}.ls #map{width:70px;height:70px}}
+.low #riv>div:not(.me):not(.rv){display:none}.low #map{width:70px;height:70px}
 </style>
 <button id="tp" hidden>一時停止</button>
 
 <style>
-.panel{position:fixed;inset:0;overflow:auto;touch-action:pan-y;display:grid}
+.panel{position:fixed;inset:0;overflow:auto;touch-action:pan-y;display:grid}.rot .panel{touch-action:pan-x pan-y}
 #menu{grid-template-columns:minmax(0,430px) minmax(0,1fr);background:linear-gradient(90deg,#2a0f45 0,#2a0f45e8 330px,#2a0f4500 520px)}
 #menu>div{padding:20px 0 20px 28px;align-self:center}
 h1{font-size:clamp(34px,7cqw,52px);line-height:1.05;margin:0 0 4px;color:var(--y);text-shadow:4px 4px 0 var(--r)}
@@ -124,9 +122,9 @@ h1{font-size:clamp(34px,7cqw,52px);line-height:1.05;margin:0 0 4px;color:var(--y
 @container (max-width:640px) and (orientation:portrait){#menu{grid-template-columns:1fr;background:linear-gradient(0deg,#2a0f45 0,#2a0f45e8 66%,#2a0f4500 88%)}#menu>div{padding:16px;align-self:end;padding-top:30cqh}}
 #course{display:grid;grid-template-columns:1fr 1fr}#cup{display:grid;grid-template-columns:repeat(4,1fr)}#cup button{font-size:13px;padding:3px 2px}#cup small{display:block;font-size:11px;opacity:.85}#cup .no{opacity:.55}#menu #ci{font-size:13px;line-height:1.45;min-height:2.9em;margin:-4px 0 10px}details summary{cursor:pointer;font-size:14px;margin-top:12px;min-height:32px}#course[hidden]{display:none}.ma,.mb{display:contents}
 .ls #menu{grid-template-columns:1fr;background:linear-gradient(90deg,#2a0f45f2,#2a0f45c8 60%,#2a0f4599)}
-.ls #menu>div{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-self:center;padding:12px max(18px,env(safe-area-inset-right)) 12px max(18px,env(safe-area-inset-left))}
+.ls #menu>div{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-self:center;padding:12px max(18px,var(--sr)) 12px max(18px,var(--sl))}
 .ls .ma,.ls .mb{display:block}.ls .mb{align-self:start}.ls h1{font-size:30px;margin-bottom:8px}.ls #diff button{font-size:13px;padding:4px 2px}.ls #menu p:not([id]){display:none}.ls .seg{margin-bottom:8px}.ls .seg button{min-height:42px}.ls #menu #ci{margin:0;min-height:0}.ls #start{position:static}.ls details summary{margin-top:8px}
-.ls #end{padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}.ls #end>div{width:100%;max-width:900px}.ls #end h2{font-size:28px;margin:0}.ls #es{font-size:13px}.ls #tbl{columns:3;column-gap:22px;font-size:12px;line-height:1.5;margin:6px 0 10px}.ls #end .row button{min-height:46px;font-size:16px}
+.ls #end{padding:10px max(16px,var(--sr)) 10px max(16px,var(--sl))}.ls #end>div{width:100%;max-width:900px}.ls #end h2{font-size:28px;margin:0}.ls #es{font-size:13px}.ls #tbl{columns:3;column-gap:22px;font-size:12px;line-height:1.5;margin:6px 0 10px}.ls #end .row button{min-height:46px;font-size:16px}
 </style>
 <div id="menu" class="panel"><div>
  <div class="ma"><h1 class="big">マッハサーティ</h1><p>30台、3周、手加減なし。</p>
@@ -157,7 +155,7 @@ h1{font-size:clamp(34px,7cqw,52px);line-height:1.05;margin:0 0 4px;color:var(--y
 #vs small{display:block;font-size:15px;color:var(--y)}#vs .nm>:last-child small{color:#ff7ac8}#vs .nm b{font-size:1.5em;color:var(--r)}
 #vs .go{max-width:420px;margin:auto;display:block}
 @container (max-width:760px) and (orientation:portrait){#sel{grid-template-columns:1fr;padding:14px;gap:10px;align-content:end;padding-top:38cqh}#sel h2{left:14px}}
-.ls #sel,.ls #lob,.ls #vs,.ls #unl{padding-left:max(16px,env(safe-area-inset-left))!important;padding-right:max(16px,env(safe-area-inset-right))!important}.ls #gr button{min-height:36px}.ls .go{min-height:50px;font-size:19px}.ls #vs h2,.ls #unl h2{top:10px}.ls #vp{top:48px;font-size:13px}.ls #vs .nm{margin-bottom:10px;font-size:22px}
+.ls #sel,.ls #lob,.ls #vs,.ls #unl{padding-left:max(16px,var(--sl))!important;padding-right:max(16px,var(--sr))!important}.ls #gr button{min-height:36px}.ls .go{min-height:50px;font-size:19px}.ls #vs h2,.ls #unl h2{top:10px}.ls #vp{top:48px;font-size:13px}.ls #vs .nm{margin-bottom:10px;font-size:22px}
 @container (max-height:480px){#sel{padding:12px 16px;grid-template-columns:minmax(0,1fr) minmax(0,400px)}#sel h2{top:10px}#gr{gap:4px;margin-bottom:8px}#gr button{aspect-ratio:16/9}}
 </style>
 <div id="sel" class="panel" hidden><h2 class="big">マシン選択</h2>
@@ -460,11 +458,12 @@ const CL={doc:null,ready:false,last:'',t:0,msg:'この端末のブラウザの�
  push(){if(!this.ready||this.t)return;const p=this.pack();if(p==this.last)return;this.t=setTimeout(async()=>{const p=this.pack();try{await this.doc.set({d:p,at:Date.now()});this.last=p;this.show('アカウントに自動保存')}catch(e){this.show('この端末のブラウザのみ（アカウントに保存できませんでした）')}this.t=0;if(this.last==p&&this.pack()!=p)this.push()},800)},
  async init(){try{const[db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);const id=user&&await user.id();if(!db||!id)return;this.doc=db.doc('data/users/'+id+'/save');
   this.doc.onSnapshot(q=>{const v=q.exists?q.data():null,b=this.pack();if(v&&typeof v.d=='string'){this.merge(v.d);if(!q.metadata?.fromCache)this.last=v.d}if(q.metadata?.fromCache)return;this.ready=true;this.show('アカウントに自動保存');if(this.pack()!=b&&st.s=='menu')menuUI();this.push()},()=>this.show('この端末のブラウザのみ'))}catch(e){}}};
-let VW=880,VH=660,fullV=null,small=false,ls=false;
+let VS=0,VW=880,VH=660,fullV=null,small=false,ls=false;
 const stageEl=$('stage'),hudEl=$('hud'),repEl=$('rep'),panels=['menu','sel','lob','vs','end','unl'].map($);stageEl.append(hudEl,repEl);
-function size(){const w=innerWidth||880,h=innerHeight||660,k=Math.min(w/880,h/660),t=document.body.classList.contains('touch');ls=t&&w>h&&h<=560;small=!ls&&k<.62;fullV=ls||small&&st.s!='race'&&st.s!='pause'&&st.s!='end'&&st.s!='replay';
+function size(){const B=document.body,t=B.classList.contains('touch');if(t&&document.activeElement?.tagName=='INPUT'&&VS)return; // 文字入力中はキーボードで高さが変わるので触らない
+ let w=innerWidth||880,h=innerHeight||660;const rot=t&&h>w;if(rot)[w,h]=[h,w];VS=1;B.classList.toggle('rot',rot);B.classList.toggle('low',t&&h<=345);B.style.width=rot?w+'px':'';B.style.height=rot?h+'px':'';B.style.transform=rot?`translateX(${h}px) rotate(90deg)`:'';const k=Math.min(w/880,h/660);ls=t&&h<=560;small=!ls&&k<.62;fullV=ls||small&&st.s!='race'&&st.s!='pause'&&st.s!='end'&&st.s!='replay';
  document.body.classList.toggle('small',small);document.body.classList.toggle('ls',ls);stageEl.classList.toggle('full',fullV);const par=small||ls?$('full'):stageEl;for(const p of panels)if(p.parentNode!=par)par.append(p);
- VW=fullV?w:880;VH=fullV?h:660;stageEl.style.transform=fullV?'none':`translate(${Math.round((w-880*k)/2)}px,${Math.round(small&&t&&h>w?0:(h-660*k)/2)}px) scale(${k})`;
+ VW=fullV?w:880;VH=fullV?h:660;stageEl.style.transform=fullV?'none':`translate(${Math.round((w-880*k)/2)}px,${Math.round((h-660*k)/2)}px) scale(${k})`;
  const H=[240,400,Math.round(Math.min(1080,(ls?h:660*k)*Math.min(2,devicePixelRatio||1)))][S.res];ren.setPixelRatio(1);ren.setSize(Math.round(H*VW/VH),H,false);cam.aspect=VW/VH;cam.updateProjectionMatrix()}
 const sun=new THREE.DirectionalLight(0xffffff,.9),hemi=new THREE.HemisphereLight(0xffffff,0x8080a0,.85);scene.add(sun,hemi);
 function tex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
@@ -880,10 +879,14 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.target.tagName=='INPUT
 addEventListener('keydown',e=>{if(st.s=='unl'&&e.code=='Enter'&&!e.repeat&&document.activeElement?.tagName!='BUTTON'){e.preventDefault();$('ub').click()}});
 addEventListener('keyup',e=>{if(MAP[e.code])K[MAP[e.code]]=0});
 addEventListener('blur',()=>{for(const k in K)K[k]=0;if(st.s=='race'&&st.t>0&&!me.fin&&!me.dead&&!NET.on)pause()});
-let padOff=()=>{};document.addEventListener('visibilitychange',()=>{if(NET.room){clearTimeout(NET.ht);if(document.hidden)put({hid:1});else NET.ht=setTimeout(()=>put({hid:null}),1500)}if(document.hidden&&st.s=='race'&&!NET.on&&!me.fin)pause()});let touch=matchMedia('(pointer:coarse)').matches;if(touch){document.body.classList.add('touch');$('keys').innerHTML='<b>操作</b><span>アクセルは自動。左の丸いハンドルを滑らせた分だけ曲がる。右のボタンでブースト（2周目から）、ドリフト、ブレーキ、攻撃。スマホは横向きがおすすめ。</span>'}
+let padOff=()=>{};document.addEventListener('visibilitychange',()=>{if(NET.room){clearTimeout(NET.ht);if(document.hidden)put({hid:1});else NET.ht=setTimeout(()=>put({hid:null}),1500)}if(document.hidden&&st.s=='race'&&!NET.on&&!me.fin)pause()});let touch=matchMedia('(pointer:coarse)').matches;if(touch){document.body.classList.add('touch');$('keys').innerHTML='<b>操作</b><span>アクセルは自動。左の ◀ ▶ を押している間だけ曲がる（指を離さず左右に滑らせてもよい）。右のボタンでブースト（2周目から）と攻撃。画面はいつも横向き。</span>'}
 /* ハンドル：中心からの距離がそのまま切れ角になる。端の矢印を押すだけでもよい */
-{const p=$('pad'),k=$('kn');let id=null;const mv=e=>{const q=p.getBoundingClientRect(),v=clamp((e.clientX-q.left-q.width/2)/(q.width*.36),-1,1);K.ax=Math.abs(v)<.09?0:v;k.style.transform=`translateX(${v*q.width*.32}px)`};const off=()=>{id=null;K.ax=0;k.style.transform='';p.classList.remove('on')};padOff=off;
- p.addEventListener('pointerdown',e=>{e.preventDefault();if(id!=null)return;id=e.pointerId;try{p.setPointerCapture(id)}catch(_){}p.classList.add('on');mv(e)});p.addEventListener('pointermove',e=>{if(e.pointerId==id)mv(e)});for(const n of['pointerup','pointercancel','lostpointercapture'])p.addEventListener(n,e=>{if(e.pointerId==id)off()});
+{const p=$('pad'),bt=[...p.querySelectorAll('i')],on=new Map();
+ const upd=()=>{const v=[...on.values()];for(const b of bt){const d=b.dataset.d,x=v.includes(d);K[d]=x?1:0;b.classList.toggle('on',x)}};
+ const far=(b,e)=>{const q=b.getBoundingClientRect();return Math.hypot(e.clientX-q.left-q.width/2,e.clientY-q.top-q.height/2)};
+ const mv=e=>{const a=far(bt[0],e),z=far(bt[1],e),o=on.get(e.pointerId);if(o&&Math.abs(a-z)<14)return;on.set(e.pointerId,a<z?'left':'right');upd()};
+ padOff=()=>{on.clear();upd()};
+ p.addEventListener('pointerdown',e=>{e.preventDefault();try{p.setPointerCapture(e.pointerId)}catch(_){}mv(e)});p.addEventListener('pointermove',e=>{if(on.has(e.pointerId))mv(e)});for(const n of['pointerup','pointercancel','lostpointercapture'])p.addEventListener(n,e=>{if(on.delete(e.pointerId))upd()});
  $('touch').addEventListener('touchstart',e=>e.preventDefault(),{passive:false});$('touch').addEventListener('contextmenu',e=>e.preventDefault())}
 document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.k,on=e=>{e.preventDefault();K[k]=1;hitK[k]=1;b.classList.add('on')},off=()=>{K[k]=0;b.classList.remove('on')};b.addEventListener('pointerdown',on);for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,off)});
 function mute(){A.mute=!A.mute;if(A.ctx)A.out.gain.value=A.mute?0:.5}
@@ -967,7 +970,7 @@ function step(c,dt){
  if(c.dead)return;if(c.net)return netStep(c,dt);
  if(c.fall){c.fall+=dt;c.wv.y-=120*dt;c.g.position.addScaledVector(c.wv,dt);c.b.rotation.x+=dt*4;c.b.rotation.z+=dt*3;if(c.fall>1.15)back(c);return}
  frame(c.s,F);
- if(c==me&&!c.fin&&!c.ai){c.steer=clamp((K.right||0)-(K.left||0)+(K.ax||0),-1,1);c.drift=K.drift;c.gas=touch?!K.down:K.up;c.brake=K.down;if(hitK.boost)doBoost(c);if(hitK.sl)attack(c,-1);if(hitK.sr)attack(c,1);if(hitK.spin)attack(c,0)}
+ if(c==me&&!c.fin&&!c.ai){c.steer=(K.right||0)-(K.left||0);c.drift=K.drift;c.gas=touch?!K.down:K.up;c.brake=K.down;if(hitK.boost)doBoost(c);if(hitK.sl)attack(c,-1);if(hitK.sr)attack(c,1);if(hitK.spin)attack(c,0)}
  else think(c,dt);
  for(const k of['boost','atk','spin','cd','inv','heal'])if(c[k]>0)c[k]-=dt;if(c.wu>0&&(c.wu-=dt)<=0&&c.wt){const q=c.wt,d=q.x-c.x,g=q.s-c.s;c.wt=null;if(!q.dead&&Math.abs(d)<12&&Math.abs(g)<8)attack(c,Math.abs(d)<6.5&&R01()<.35?0:Math.sign(d)||1)}
  let vm=c.vm+(c.pk?PACT:0);if(c.boost>0)vm+=c.bp;if(c.dr>0){c.dr-=dt;vm+=14*(c.dk??1)}
@@ -1245,7 +1248,7 @@ let last=0;function loop_(t){NET.tick=t;requestAnimationFrame(loop_);if(window._
  if(NET.on&&(st.s=='race'||st.s=='end'))netSend(dt);
  if(st.s=='race'){const n=Math.max(1,Math.ceil(dt/.0167));for(let i=0;i<n&&st.s=='race';i++)sim(dt/n);A.eng(me.dead?0:me.v,me.boost>0?1:0,!me.dead);A.music();hud(dt)}
  if(st.s=='select'||st.s=='vs'||st.s=='lobby'||st.s=='unl')garage(dt);else if(st.s=='replay'){replay(dt);ren.render(scene,cam)}else if(st.s!='pause'){draw(st.s=='end'?0:dt);ren.render(scene,cam)}}
-size();addEventListener('resize',size);buildWorld(S.course);grid();lab();CL.init();{const m=/^#room=([a-z0-9]{1,12})$/.exec(location.hash);if(m){toLobby();$('cd').value=m[1];NET.msg='招待された部屋の合言葉を入れておきました。名前を入れて「入る」を押してください。';lobby()}}requestAnimationFrame(loop_);
+size();addEventListener('resize',size);if(touch)addEventListener('focusout',()=>setTimeout(size,350));buildWorld(S.course);grid();lab();CL.init();{const m=/^#room=([a-z0-9]{1,12})$/.exec(location.hash);if(m){toLobby();$('cd').value=m[1];NET.msg='招待された部屋の合言葉を入れておきました。名前を入れて「入る」を押してください。';lobby()}}requestAnimationFrame(loop_);
 window.__m={CL,persist,GIM,CUPS,COURSES,genCourse,autoCup,load,reveal,challenge,menuUI,toMenu,ally,REC,RP,repOpen,repSeek,repClose,repTarget,replay,placeCams,think,get F(){return F},NET,toLobby,simAI(dt){me.ai=1;const o=st.fin;st.s='race';sim(dt);st.fin=0;st.s='race'},toSelect,enter,garage,results,S,st,cars,K,hitK,get me(){return me},get T(){return T},sim,draw,hud,buildWorld,grid,run,begin,think,frame,mk,render:()=>ren.render(scene,cam),info:()=>ren.info.render,A};
 }
 </script></body></html>
