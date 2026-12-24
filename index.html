@@ -2,7 +2,8 @@
 <html lang="ja"><head><meta charset="utf-8">
 <title>マッハサーティ</title><link rel="artifact-thumbnail" href="thumb.png">
 <meta name="claude:search" content="64時代風ローポリの反重力SFレースゲーム。30台が同時に走り、ループ・ひねり・ハーフパイプ、立体交差のある全21コースを3周する。ブースト、ドリフト、サイドアタック、スピンアタックで相手のエナジーを奪える。グランプリ、単発レース、合言葉で集まるネット対戦があり、キーボードとタッチで遊べる。Low-poly retro futuristic racing game, 30 machines.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="マッハサーティ">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--y:#ffd21f;--r:#ff3b2f;--c:#36e0d0;--ink:#fff;--deep:#2a0f45}
@@ -65,14 +66,32 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
  <div id="cor" class="big"></div><div id="sub"></div><div id="msg" class="big"></div>
 </div>
 <div id="touch" hidden>
- <button data-k="left" class="b1">◀</button><button data-k="right" class="b2">▶</button>
- <button data-k="boost" class="b3">ブースト</button><button data-k="drift" class="b4">ドリフト</button>
- <button data-k="spin" class="b5">スピン</button><button data-k="sl" class="b6">左攻撃</button><button data-k="sr" class="b7">右攻撃</button>
+ <div id="pad" aria-label="ハンドル"><i id="kn"></i><span>◀</span><span>▶</span></div>
+ <button data-k="boost" class="b3">ブースト</button><button data-k="drift" class="b4">ドリフト</button><button data-k="down" class="b8">ブレーキ</button>
+ <button data-k="sl" class="b6">左<br>攻撃</button><button data-k="spin" class="b5">スピン</button><button data-k="sr" class="b7">右<br>攻撃</button>
 </div>
 <style>
-.b1{left:8px;bottom:20px;height:110px!important}.b2{left:84px;bottom:20px;height:110px!important}.b3{right:8px;bottom:20px;width:92px!important;height:92px!important}.b4{right:108px;bottom:20px}.b5{right:8px;bottom:120px}.b6{right:160px;bottom:120px}.b7{right:84px;bottom:120px}
-@media(orientation:landscape){.b4{right:8px;bottom:118px}.b5{right:84px;bottom:118px}.b6{right:84px;bottom:194px}.b7{right:8px;bottom:194px}.touch #tp{left:8px;right:auto;top:8px}}
+#touch button{border-radius:50%;line-height:1.15;-webkit-touch-callout:none}#touch .b3{background:#c81e1099;font-size:17px}#touch .b4{background:#0a7f8c99}#touch .no{opacity:.42}
+#pad{position:absolute;pointer-events:auto;touch-action:none;left:12px;bottom:20px;width:170px;height:112px;border:2px solid #fff;border-radius:56px;background:#0006;display:flex;justify-content:space-between;align-items:center;padding:0 16px;font-size:26px}
+#pad span{position:relative;opacity:.85}#kn{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:#fff5;border:2px solid #fff;will-change:transform}#pad.on #kn{background:var(--y)}
+.b3{right:8px;bottom:20px;width:92px!important;height:92px!important}.b4{right:108px;bottom:20px;width:76px!important;height:76px!important}.b8{right:20px;bottom:122px}.b6{right:166px;bottom:204px}.b5{right:92px;bottom:204px}.b7{right:18px;bottom:204px}
 @media(orientation:portrait){.touch #tp{left:8px;right:auto;top:calc(75vw + 10px)}}
+.touch:not(.ls):not(.small) #spd{top:104px;bottom:auto}.touch:not(.ls):not(.small) #map{bottom:150px}.touch:not(.ls):not(.small) #tp{right:auto;left:12px;top:44%}
+.touch.small #spd{bottom:auto;top:150px}.touch.small #powbox span{white-space:nowrap;font-size:22px}.touch.small #lapbox{font-size:26px}
+/* ===== スマホ横画面：画面いっぱいに表示し、両手の親指で届く配置にする ===== */
+.ls{--sl:max(14px,env(safe-area-inset-left));--sr:max(12px,env(safe-area-inset-right));--sb:max(10px,env(safe-area-inset-bottom))}
+.ls #pad{left:var(--sl);bottom:var(--sb);width:200px;height:104px;border-radius:52px}
+.ls #touch button{width:56px;height:56px;font-size:12px}
+.ls .b3{right:var(--sr);bottom:var(--sb);width:92px!important;height:92px!important}.ls .b4{right:calc(var(--sr) + 100px);bottom:var(--sb);width:74px!important;height:74px!important}.ls .b8{right:calc(var(--sr) + 182px);bottom:var(--sb)}
+.ls .b7{right:var(--sr);bottom:calc(var(--sb) + 100px)}.ls .b5{right:calc(var(--sr) + 64px);bottom:calc(var(--sb) + 100px)}.ls .b6{right:calc(var(--sr) + 128px);bottom:calc(var(--sb) + 88px)}
+.ls #tp{left:auto;right:var(--sr);top:8px;min-height:40px;padding:4px 10px;font-size:13px}
+.ls #pos{left:var(--sl);top:4px;font-size:46px}.ls #riv{left:var(--sl);top:52px;font-size:11px;line-height:1.35}
+.ls #map{left:calc(var(--sl) + 2px);bottom:calc(var(--sb) + 112px);width:78px;height:78px}
+.ls #lapbox{right:calc(var(--sr) + 92px);top:6px;font-size:12px;line-height:1.25}.ls #lapbox b{font-size:1.5em}
+.ls #spd{right:var(--sr);top:54px;bottom:auto;font-size:30px}
+.ls #powbox{top:10px;width:min(34cqw,300px)}.ls #pow{height:13px}.ls #powbox span{font-size:11px;white-space:nowrap}
+.ls #cor{top:46px;font-size:30px}.ls #msg{top:26%;font-size:52px}.ls #sub{top:19%;font-size:14px;line-height:1.35}.ls #up{bottom:16px;font-size:18px}.ls #wa{font-size:20px;padding:6px 10px}.ls #chk{font-size:14px}.ls .tag{font-size:11px}
+@media(max-height:345px){.ls #riv>div:not(.me):not(.rv){display:none}.ls #map{width:70px;height:70px}}
 </style>
 <button id="tp" hidden>一時停止</button>
 
@@ -103,15 +122,19 @@ h1{font-size:clamp(34px,7cqw,52px);line-height:1.05;margin:0 0 4px;color:var(--y
 .row{display:flex;gap:10px;flex-wrap:wrap}.row button{flex:1;min-height:52px;font-size:17px;white-space:nowrap}
 .alt{border:0;background:#fff3}
 @container (max-width:640px) and (orientation:portrait){#menu{grid-template-columns:1fr;background:linear-gradient(0deg,#2a0f45 0,#2a0f45e8 66%,#2a0f4500 88%)}#menu>div{padding:16px;align-self:end;padding-top:30cqh}}
-#course{display:grid;grid-template-columns:1fr 1fr}#cup{display:grid;grid-template-columns:repeat(4,1fr)}#cup button{font-size:13px;padding:3px 2px}#cup small{display:block;font-size:11px;opacity:.85}#cup .no{opacity:.55}#menu #ci{font-size:13px;line-height:1.45;min-height:2.9em;margin:-4px 0 10px}details summary{cursor:pointer;font-size:14px;margin-top:12px;min-height:32px}#course[hidden]{display:none}
+#course{display:grid;grid-template-columns:1fr 1fr}#cup{display:grid;grid-template-columns:repeat(4,1fr)}#cup button{font-size:13px;padding:3px 2px}#cup small{display:block;font-size:11px;opacity:.85}#cup .no{opacity:.55}#menu #ci{font-size:13px;line-height:1.45;min-height:2.9em;margin:-4px 0 10px}details summary{cursor:pointer;font-size:14px;margin-top:12px;min-height:32px}#course[hidden]{display:none}.ma,.mb{display:contents}
+.ls #menu{grid-template-columns:1fr;background:linear-gradient(90deg,#2a0f45f2,#2a0f45c8 60%,#2a0f4599)}
+.ls #menu>div{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-self:center;padding:12px max(18px,env(safe-area-inset-right)) 12px max(18px,env(safe-area-inset-left))}
+.ls .ma,.ls .mb{display:block}.ls .mb{align-self:start}.ls h1{font-size:30px;margin-bottom:8px}.ls #diff button{font-size:13px;padding:4px 2px}.ls #menu p:not([id]){display:none}.ls .seg{margin-bottom:8px}.ls .seg button{min-height:42px}.ls #menu #ci{margin:0;min-height:0}.ls #start{position:static}.ls details summary{margin-top:8px}
+.ls #end{padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}.ls #end>div{width:100%;max-width:900px}.ls #end h2{font-size:28px;margin:0}.ls #es{font-size:13px}.ls #tbl{columns:3;column-gap:22px;font-size:12px;line-height:1.5;margin:6px 0 10px}.ls #end .row button{min-height:46px;font-size:16px}
 </style>
 <div id="menu" class="panel"><div>
- <h1 class="big">マッハサーティ</h1><p>30台、3周、手加減なし。</p>
- <div class="seg" id="mode"></div><div class="seg" id="cup"></div><div class="seg" id="course"></div><p id="ci"></p>
- <div class="seg" id="diff"></div>
+ <div class="ma"><h1 class="big">マッハサーティ</h1><p>30台、3周、手加減なし。</p>
+ <div class="seg" id="mode"></div><div class="seg" id="cup"></div><div class="seg" id="course"></div><p id="ci"></p></div>
+ <div class="mb"><div class="seg" id="diff"></div>
  <button id="start" class="go big">マシン選択へ</button><button id="net" class="alt" style="width:100%;min-height:44px;margin-top:10px">ネット対戦</button>
  <details id="kd"><summary>操作方法</summary><div id="keys"><b>↑ ↓ / W S</b><span>アクセル、ブレーキ</span><b>← → / A D</b><span>ハンドル</span><b>Shift</b><span>ドリフト（急カーブ用）</span><b>Space</b><span>ブースト（2周目から、エナジーを消費）</span><b>Z C / Q E</b><span>サイドアタック（当てるとエナジーを奪う）</span><b>X / F</b><span>スピンアタック（両側に当たる。次に出せるまで少し長い）</span><b>やさしい</b><span>コースの外に落ちない</span><b>V L M P</b><span>視点、走行ライン、消音、一時停止</span></div></details>
- <div class="seg" id="res" style="margin-top:12px"></div><p id="sv" style="font-size:12px;opacity:.8;margin:0">セーブ：この端末のブラウザのみ</p>
+ <div class="seg" id="res" style="margin-top:12px"></div><p id="sv" style="font-size:12px;opacity:.8;margin:0">セーブ：この端末のブラウザのみ</p><button id="fs" class="alt" style="width:100%;min-height:44px;margin-top:10px" hidden>全画面にする</button></div>
 </div></div>
 <style>
 #sel{grid-template-columns:minmax(0,1fr) minmax(0,430px);align-items:end;padding:20px 24px;gap:20px}
@@ -134,6 +157,7 @@ h1{font-size:clamp(34px,7cqw,52px);line-height:1.05;margin:0 0 4px;color:var(--y
 #vs small{display:block;font-size:15px;color:var(--y)}#vs .nm>:last-child small{color:#ff7ac8}#vs .nm b{font-size:1.5em;color:var(--r)}
 #vs .go{max-width:420px;margin:auto;display:block}
 @container (max-width:760px) and (orientation:portrait){#sel{grid-template-columns:1fr;padding:14px;gap:10px;align-content:end;padding-top:38cqh}#sel h2{left:14px}}
+.ls #sel,.ls #lob,.ls #vs,.ls #unl{padding-left:max(16px,env(safe-area-inset-left))!important;padding-right:max(16px,env(safe-area-inset-right))!important}.ls #gr button{min-height:36px}.ls .go{min-height:50px;font-size:19px}.ls #vs h2,.ls #unl h2{top:10px}.ls #vp{top:48px;font-size:13px}.ls #vs .nm{margin-bottom:10px;font-size:22px}
 @container (max-height:480px){#sel{padding:12px 16px;grid-template-columns:minmax(0,1fr) minmax(0,400px)}#sel h2{top:10px}#gr{gap:4px;margin-bottom:8px}#gr button{aspect-ratio:16/9}}
 </style>
 <div id="sel" class="panel" hidden><h2 class="big">マシン選択</h2>
@@ -436,12 +460,12 @@ const CL={doc:null,ready:false,last:'',t:0,msg:'この端末のブラウザの�
  push(){if(!this.ready||this.t)return;const p=this.pack();if(p==this.last)return;this.t=setTimeout(async()=>{const p=this.pack();try{await this.doc.set({d:p,at:Date.now()});this.last=p;this.show('アカウントに自動保存')}catch(e){this.show('この端末のブラウザのみ（アカウントに保存できませんでした）')}this.t=0;if(this.last==p&&this.pack()!=p)this.push()},800)},
  async init(){try{const[db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);const id=user&&await user.id();if(!db||!id)return;this.doc=db.doc('data/users/'+id+'/save');
   this.doc.onSnapshot(q=>{const v=q.exists?q.data():null,b=this.pack();if(v&&typeof v.d=='string'){this.merge(v.d);if(!q.metadata?.fromCache)this.last=v.d}if(q.metadata?.fromCache)return;this.ready=true;this.show('アカウントに自動保存');if(this.pack()!=b&&st.s=='menu')menuUI();this.push()},()=>this.show('この端末のブラウザのみ'))}catch(e){}}};
-let VW=880,VH=660,fullV=null,small=false;
+let VW=880,VH=660,fullV=null,small=false,ls=false;
 const stageEl=$('stage'),hudEl=$('hud'),repEl=$('rep'),panels=['menu','sel','lob','vs','end','unl'].map($);stageEl.append(hudEl,repEl);
-function size(){const w=innerWidth||880,h=innerHeight||660,k=Math.min(w/880,h/660),t=document.body.classList.contains('touch');small=k<.62;fullV=small&&st.s!='race'&&st.s!='pause'&&st.s!='end'&&st.s!='replay';
- document.body.classList.toggle('small',small);stageEl.classList.toggle('full',fullV);const par=small?$('full'):stageEl;for(const p of panels)if(p.parentNode!=par)par.append(p);
+function size(){const w=innerWidth||880,h=innerHeight||660,k=Math.min(w/880,h/660),t=document.body.classList.contains('touch');ls=t&&w>h&&h<=560;small=!ls&&k<.62;fullV=ls||small&&st.s!='race'&&st.s!='pause'&&st.s!='end'&&st.s!='replay';
+ document.body.classList.toggle('small',small);document.body.classList.toggle('ls',ls);stageEl.classList.toggle('full',fullV);const par=small||ls?$('full'):stageEl;for(const p of panels)if(p.parentNode!=par)par.append(p);
  VW=fullV?w:880;VH=fullV?h:660;stageEl.style.transform=fullV?'none':`translate(${Math.round((w-880*k)/2)}px,${Math.round(small&&t&&h>w?0:(h-660*k)/2)}px) scale(${k})`;
- const H=[240,400,Math.round(Math.min(1080,660*k*Math.min(2,devicePixelRatio||1)))][S.res];ren.setPixelRatio(1);ren.setSize(Math.round(H*VW/VH),H,false);cam.aspect=VW/VH;cam.updateProjectionMatrix()}
+ const H=[240,400,Math.round(Math.min(1080,(ls?h:660*k)*Math.min(2,devicePixelRatio||1)))][S.res];ren.setPixelRatio(1);ren.setSize(Math.round(H*VW/VH),H,false);cam.aspect=VW/VH;cam.updateProjectionMatrix()}
 const sun=new THREE.DirectionalLight(0xffffff,.9),hemi=new THREE.HemisphereLight(0xffffff,0x8080a0,.85);scene.add(sun,hemi);
 function tex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
 const noise=(g,w,h,a)=>{for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){g.fillStyle=rnd()<.5?`rgba(0,0,0,${rnd()*a})`:`rgba(255,255,255,${rnd()*a})`;g.fillRect(x,y,2,2)}};
@@ -856,7 +880,11 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.target.tagName=='INPUT
 addEventListener('keydown',e=>{if(st.s=='unl'&&e.code=='Enter'&&!e.repeat&&document.activeElement?.tagName!='BUTTON'){e.preventDefault();$('ub').click()}});
 addEventListener('keyup',e=>{if(MAP[e.code])K[MAP[e.code]]=0});
 addEventListener('blur',()=>{for(const k in K)K[k]=0;if(st.s=='race'&&st.t>0&&!me.fin&&!me.dead&&!NET.on)pause()});
-let touch=matchMedia('(pointer:coarse)').matches;if(touch){document.body.classList.add('touch');$('keys').innerHTML='<b>操作</b><span>アクセルは自動。画面のボタンで曲がる、ドリフト、攻撃。ブーストは2周目から使える。</span>'}
+let padOff=()=>{};document.addEventListener('visibilitychange',()=>{if(document.hidden&&st.s=='race'&&!NET.on&&!me.fin)pause()});let touch=matchMedia('(pointer:coarse)').matches;if(touch){document.body.classList.add('touch');$('keys').innerHTML='<b>操作</b><span>アクセルは自動。左の丸いハンドルを滑らせた分だけ曲がる。右のボタンでブースト（2周目から）、ドリフト、ブレーキ、攻撃。スマホは横向きがおすすめ。</span>'}
+/* ハンドル：中心からの距離がそのまま切れ角になる。端の矢印を押すだけでもよい */
+{const p=$('pad'),k=$('kn');let id=null;const mv=e=>{const q=p.getBoundingClientRect(),v=clamp((e.clientX-q.left-q.width/2)/(q.width*.36),-1,1);K.ax=Math.abs(v)<.09?0:v;k.style.transform=`translateX(${v*q.width*.32}px)`};const off=()=>{id=null;K.ax=0;k.style.transform='';p.classList.remove('on')};padOff=off;
+ p.addEventListener('pointerdown',e=>{e.preventDefault();if(id!=null)return;id=e.pointerId;try{p.setPointerCapture(id)}catch(_){}p.classList.add('on');mv(e)});p.addEventListener('pointermove',e=>{if(e.pointerId==id)mv(e)});for(const n of['pointerup','pointercancel','lostpointercapture'])p.addEventListener(n,e=>{if(e.pointerId==id)off()});
+ $('touch').addEventListener('touchstart',e=>e.preventDefault(),{passive:false});$('touch').addEventListener('contextmenu',e=>e.preventDefault())}
 document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.k,on=e=>{e.preventDefault();K[k]=1;hitK[k]=1;b.classList.add('on')},off=()=>{K[k]=0;b.classList.remove('on')};b.addEventListener('pointerdown',on);for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,off)});
 function mute(){A.mute=!A.mute;if(A.ctx)A.out.gain.value=A.mute?0:.5}
 
@@ -939,7 +967,7 @@ function step(c,dt){
  if(c.dead)return;if(c.net)return netStep(c,dt);
  if(c.fall){c.fall+=dt;c.wv.y-=120*dt;c.g.position.addScaledVector(c.wv,dt);c.b.rotation.x+=dt*4;c.b.rotation.z+=dt*3;if(c.fall>1.15)back(c);return}
  frame(c.s,F);
- if(c==me&&!c.fin&&!c.ai){c.steer=(K.right-K.left);c.drift=K.drift;c.gas=touch?!K.down:K.up;c.brake=K.down;if(hitK.boost)doBoost(c);if(hitK.sl)attack(c,-1);if(hitK.sr)attack(c,1);if(hitK.spin)attack(c,0)}
+ if(c==me&&!c.fin&&!c.ai){c.steer=clamp((K.right||0)-(K.left||0)+(K.ax||0),-1,1);c.drift=K.drift;c.gas=touch?!K.down:K.up;c.brake=K.down;if(hitK.boost)doBoost(c);if(hitK.sl)attack(c,-1);if(hitK.sr)attack(c,1);if(hitK.spin)attack(c,0)}
  else think(c,dt);
  for(const k of['boost','atk','spin','cd','inv','heal'])if(c[k]>0)c[k]-=dt;if(c.wu>0&&(c.wu-=dt)<=0&&c.wt){const q=c.wt,d=q.x-c.x,g=q.s-c.s;c.wt=null;if(!q.dead&&Math.abs(d)<12&&Math.abs(g)<8)attack(c,Math.abs(d)<6.5&&R01()<.35?0:Math.sign(d)||1)}
  let vm=c.vm+(c.pk?PACT:0);if(c.boost>0)vm+=c.bp;if(c.dr>0){c.dr-=dt;vm+=14*(c.dk??1)}
@@ -995,7 +1023,7 @@ function draw(dt){tm+=dt;
  else if(!me.dead&&!me.fall){if(cam.view)cam.clearViewOffset();const bo=me.boost>0?1:0;st.camd=lerp(st.camd,(S.view?8.5:12.5)+bo*3,1-Math.exp(-dt*5));st.camx=lerp(st.camx,me.x,1-Math.exp(-dt*9));st.cv=lerp(st.cv||0,me.v+bo*30,1-Math.exp(-dt*4));
   const intro=clamp((-1-st.t)/3,0,1),hh=S.view?5:8.8;frame(me.s-st.camd-intro*24,F);surf(F,st.camx,me.h+hh+intro*14,cam.position,n1);frame(me.s+27,F2);surf(F2,lerp(st.camx,me.x,.6)+me.th*8,me.h*.8+2.2,p1,r1);if(me.v>185)st.shake=Math.max(st.shake,(me.v-185)*.0016);
   if(st.shake>0){st.shake-=dt*2;const k=Math.max(0,st.shake)*.9;cam.position.add(V(R01()-.5,R01()-.5,R01()-.5).multiplyScalar(k))}
-  frame(me.s,F2);surf(F2,me.x,0,V(),n1);cam.up.lerp(n1,dt?1-Math.exp(-dt*14):1).normalize();cam.lookAt(p1);cam.fov=64+clamp(st.cv/215,0,1.2)*29;cam.updateProjectionMatrix()}
+  frame(me.s,F2);surf(F2,me.x,0,V(),n1);cam.up.lerp(n1,dt?1-Math.exp(-dt*14):1).normalize();cam.lookAt(p1);cam.fov=(64+clamp(st.cv/215,0,1.2)*29)*(ls?.88:1);cam.updateProjectionMatrix()}
  else cam.lookAt(me.g.position);
  for(const c of cars)if(c!=me&&!c.dead)c.g.visible=c.sh.visible=st.s=='menu'||st.s=='replay'||c.g.position.distanceToSquared(cam.position)>70;
  {const t=st.s=='replay'?RP.t-1.2:st.s=='menu'?tm:st.t;if(T.anim)T.anim(t);
@@ -1007,16 +1035,16 @@ function mark(e,c){let ok=!!c&&!c.dead&&!c.fall&&!me.dead&&!me.fall&&c.g.visible
 const htag=[...Array(7)].map(()=>{const e=document.createElement('div');e.className='tag ht';e.hidden=true;$('hud').append(e);return e});
 function labels(dt){{let w=null;for(const c of cars)if(c.wu>0&&c.wt==me&&!c.dead)w=c;const e=$('wa');e.hidden=!w||me.dead;if(w){const L=w.x<me.x;e.textContent=L?'◀ 攻撃が来る':'攻撃が来る ▶';e.style.left=L?'4%':'auto';e.style.right=L?'auto':'4%';if(!st.wb){st.wb=1;A.fx('warn')}}else st.wb=0}htag.forEach((e,i)=>e._c=null);if(NET.on)cars.filter(c=>c.hum&&c!=me).slice(0,7).forEach((c,i)=>htag[i]._c=c);for(const e of htag)mark(e,e._c);{const e=$('rvt');if(st.du){const k=st.rv.cd>0||st.rv.wu>0;set(e,st.rv.wu>0?'斬りかかる！':k?'隙あり':'構え');e.style.background=k?'#1a9a50':'#c01020'}else{set(e,'ライバル');e.style.background=''}mark(e,st.rv)} if(st.t<4||me.fin||me.dead)lr=me.rank;else if(me.rank!=lr){const up=me.rank<lr;if(up?ut<.45:ut<=0){ut=1;$('up').textContent=up?me.rank+'位に上昇':me.rank+'位に後退';$('up').style.color=up?'var(--y)':'#ff8a80';A.fx('pass')}lr=me.rank}
  if(ut>0&&(ut-=dt)<=0||me.fin||me.dead)$('up').textContent=''}
-let hudT=0;const pw=document.querySelector('#pow i'),mc=$('map').getContext('2d'),spd=document.querySelector('#spd span'),set=(e,v)=>{if(e._v!==v){e._v=v;e.textContent=v}};
+const tb3=document.querySelector('.b3'),tba=document.querySelectorAll('.b5,.b6,.b7');let hudT=0;const pw=document.querySelector('#pow i'),mc=$('map').getContext('2d'),spd=document.querySelector('#spd span'),set=(e,v)=>{if(e._v!==v){e._v=v;e.textContent=v}};
 const line=(c,n,b)=>{const t=`${n} ${who(c)}${c==me||c.dead||st.t<3?'':` <small>${c.s>me.s?'+':'-'}${Math.min(99,Math.abs(c.s-me.s)/Math.max(60,me.v)).toFixed(1)}秒</small>`}`;return b?t:`<div class="${c==me?'me':c==st.rv||c.hum?'rv':ally(c,me)?'al':''}">${t}</div>`};
 function hud(dt){labels(dt);set($('pn'),me.dead?'-':me.rank);const al=cars.filter(c=>!c.dead).length;set($('pd'),'/'+al);set(spd,Math.round(me.v*7.6));pw.style.width=clamp(me.en,0,100)+'%';pw.style.background=me.heal>0?'#ff8ad8':me.en<25?'#ff3b2f':me.lap>=2?'#ffd21f':'#36e0d0';
  set($('bst'),'エナジー　'+(me.pk?'共闘中 スピードアップ':me.dr>0?'スリップストリーム':me.lap<2?'ブーストは2周目から':me.en>me.bc+1?'ブースト可能':'ブーストには足りない'));
  if(st.mt>0)st.mt-=dt;else st.msg=st.sub='';set($('msg'),st.msg);set($('sub'),st.sub||'');
- hudT-=dt;if(hudT>0)return;hudT=.07;$('lapbox').innerHTML=`<b class="big">${clamp(me.lap,1,LAPS)}/${LAPS}周</b><br>${fmt(me.fin?me.time:Math.max(0,st.t))}<br>命中 ${st.ko}`;
+ hudT-=dt;if(hudT>0)return;hudT=.07;if(touch){tb3.classList.toggle('no',me.lap<2||me.en<=me.bc+1);for(const b of tba)b.classList.toggle('no',me.cd>0)}$('lapbox').innerHTML=`<b class="big">${clamp(me.lap,1,LAPS)}/${LAPS}周</b><br>${fmt(me.fin?me.time:Math.max(0,st.t))}<br>命中 ${st.ko}`;
  const i=me.rank-1,a=clamp(i-2,0,N-4);$('riv').innerHTML=(st.du?st.order.slice(0,2):st.order.slice(a,a+4)).map((c,k)=>line(c,(st.du?0:a)+k+1)).join('')+(st.rv&&!st.du?`<div class="rv">ライバル ${st.rv.dead?'リタイア':line(st.rv,st.rv.rank+'位',1)}</div>`:'');
  mc.clearRect(0,0,260,260);mc.drawImage(mapBg,0,0);for(const c of st.order.slice().reverse())if(!c.dead&&c!=me){const[x,y]=mapF(c.g.position);const rv=c==st.rv||c.hum;mc.fillStyle=rv?'#ff4ab8':'#ff3b2f';const z=rv?7:4;mc.fillRect(x-z,y-z,z*2,z*2)}{const[x,y]=mapF(me.g.position);mc.fillStyle='#000';mc.fillRect(x-9,y-9,18,18);mc.fillStyle='#ffd21f';mc.fillRect(x-7,y-7,14,14)}
  {const w=wrap(me.s);let c=null,b=1e9;for(const q of T.cor){const g=w>=q.a&&w<q.b-30?0:wrap(q.a-w);if(g<b){b=g;c=q}}const on=st.t>0&&c&&b<me.v*1.3+20&&!me.fin&&!me.dead;set($('cor'),on?(c.d<0?'◀':'▶').repeat(c.n):'');$('cor').className='big'+(c.n>2?' x':'')}
- let ck=null,cd=45;for(const c of cars)if(c!=me&&!c.dead&&!c.fall){const d=me.s-c.s;if(d>9&&d<cd){cd=d;ck=c}}$('chk').hidden=!ck;if(ck)$('chk').style.left=clamp(50+(ck.x-me.x)*2.4,26,72)+'%'}
+ let ck=null,cd=45;for(const c of cars)if(c!=me&&!c.dead&&!c.fall){const d=me.s-c.s;if(d>9&&d<cd){cd=d;ck=c}}$('chk').hidden=!ck;if(ck)$('chk').style.left=clamp(50+(ck.x-me.x)*2.4,ls?38:26,ls?58:72)+'%'}
 
 /* ===== メニューと結果 ===== */
 const seg=(id,a,key,cb)=>{const e=$(id),r=()=>{e.innerHTML='';a.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',S[key]==i);b.onclick=()=>{S[key]=i;persist();r();cb&&cb()};e.append(b)})};r();return r};
@@ -1053,7 +1081,7 @@ function load(i){let c=st.gp.c[i];if(typeof c=='object'){COURSES[AUTO]=c;c=AUTO}
 function begin(){A.init();st.rv=null;if(S.mode)st.prev=st.qs=null;if(st.od!=null){S.diff=st.od;st.od=null}const cp=CUPS[S.cup];st.gp=S.mode?{r:0,p:MACHINES.map(()=>0),w:0,l:0,cup:S.cup,duel:cp.duel,c:cp.duel?[DUEL]:cp.rnd?[...Array(DUEL+1)].map((_,i)=>i).sort(()=>R01()-.5).slice(0,4):cp.gen?autoCup():cp.c}:null;if(st.gp){if(cp.duel){st.od=S.diff;S.diff=2}load(0);const a=(cp.duel||S.diff>=2&&S.mc!=29?[29]:[2,4,5,9,11,14,16,17,23,24,26,28]).filter(i=>cp.duel||i!=S.mc);
  $('vh').textContent=cp.duel?'最終決戦':'今回のライバル';$('vp').textContent=cp.duel?`${COURSES[DUEL].name}　1対1、3周勝負`:cp.gen?`${cp.n}　全4戦、すべて初めて走るコース`:cp.rnd?`${cp.n}　どのコースが出るかはお楽しみ`:`${cp.n}　全4戦`;$('go3').textContent=cp.duel?'決戦開始':'第1戦へ';st.rv=cars[a[R01()*a.length|0]];$('v1').textContent=MACHINES[S.mc][0];$('v2').textContent=st.rv.m[0];stage([[S.mc,0],[st.rv.id,0]]);st.s='vs';show(0,0,0);$('vs').hidden=false;A.fx('go');document.activeElement?.blur()}else run()}
 seg('mode',['1レース','グランプリ'],'mode',()=>menuUI());seg('res',['画質：64風','くっきり','高解像度'],'res',size);
-const show=(m,e,h)=>{$('unl').hidden=$('sel').hidden=$('vs').hidden=$('lob').hidden=true;$('menu').hidden=!m;$('end').hidden=!e;$('hud').hidden=!h;$('touch').hidden=!(h&&touch&&!e);$('tp').hidden=!(h&&touch&&!e)};
+const show=(m,e,h)=>{padOff();for(const b of document.querySelectorAll('#touch button')){K[b.dataset.k]=0;b.classList.remove('on')}$('unl').hidden=$('sel').hidden=$('vs').hidden=$('lob').hidden=true;$('menu').hidden=!m;$('end').hidden=!e;$('hud').hidden=!h;$('touch').hidden=!(h&&touch&&!e);$('tp').hidden=!(h&&touch&&!e)};
 function run(){for(const k in K)K[k]=0;grid();st.s='race';A.play=true;A.st=0;A.nt=0;recStart();show(0,0,1);document.activeElement?.blur();say('',0);st.msg=COURSES[S.course].name;st.sub=(st.gp?`第${st.gp.r+1}戦　`:'')+(NET.on?'':`${st.gr.indexOf(me.id)+1}番手スタート（${!st.prev?'くじ引き':st.rt?'同じ位置から再挑戦':'前のレースの逆順'}）`);if(T.gm)st.sub=`名物：${T.gm.t}\n`+st.sub;st.mt=3.2}
 function toMenu(){$('rep').hidden=true;$('e2').hidden=false;if(st.od!=null){S.diff=st.od;st.od=null}if(S.course==AUTO||S.course==DUEL&&!sam()){S.course=S.cup<5?CUPS[S.cup].c[0]:0;buildWorld(S.course)}if(NET.room)leaveRoom();NET.on=false;if(!S.un.includes(S.mc))S.mc=S.un[0];cur=S.mc;st.gp=null;st.rv=null;st.s='menu';A.play=false;A.eng(0,0,0);show(1,0,0);grid();menuUI()}
 let act=()=>{};
@@ -1072,9 +1100,9 @@ function reveal(a,then){let i=0;const f=()=>{const m=MACHINES[a[i]];$('un').text
  st.s='unl';show(0,0,0);$('unl').hidden=false;f();$('ub').onclick=()=>{if(++i<a.length)f();else then()}}
 /* 5つの杯をすべて制覇した直後 */
 function challenge(){S.mode=1;S.cup=5;if(!open_(S.mc))S.mc=0;cur=S.mc;persist();begin();$('vh').textContent='挑戦状';$('vp').textContent=`すべての杯を制した者へ。${COURSES[DUEL].name}にて待つ　―ラストサムライ`}
-function pause(){if(NET.on)return netPause();st.s='pause';$('e2').hidden=false;A.play=false;A.eng(0,0,0);$('end').hidden=false;$('touch').hidden=true;$('e3').hidden=true;$('eh').textContent='一時停止';$('es').textContent='';$('tbl').innerHTML='';$('e1').textContent='続ける';act=resume}
+function pause(){if(NET.on)return netPause();st.s='pause';$('e2').hidden=false;A.play=false;A.eng(0,0,0);$('end').hidden=false;$('touch').hidden=true;$('tp').hidden=true;padOff();$('e3').hidden=true;$('eh').textContent='一時停止';$('es').textContent='';$('tbl').innerHTML='';$('e1').textContent='続ける';act=resume}
 function resume(){A.init();st.s='race';A.play=true;for(const k in K)K[k]=0;show(0,0,1);document.activeElement?.blur()}
-if(!Object.keys(S.best).length)$('kd').open=true;$('start').onclick=toSelect;$('go2').onclick=enter;$('bk').onclick=toMenu;$('go3').onclick=run;$('e1').onclick=()=>act();$('e2').onclick=toMenu;$('e3').onclick=()=>repOpen();$('tp').onclick=pause;
+if(!Object.keys(S.best).length)$('kd').open=true;{const f=$('fs'),d=document.documentElement;if(touch&&document.fullscreenEnabled&&d.requestFullscreen){f.hidden=false;f.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await d.requestFullscreen({navigationUI:'hide'});await screen.orientation?.lock?.('landscape')}}catch(e){}};document.addEventListener('fullscreenchange',()=>{f.textContent=document.fullscreenElement?'全画面をやめる':'全画面にする';size()})}}$('start').onclick=toSelect;$('go2').onclick=enter;$('bk').onclick=toMenu;$('go3').onclick=run;$('e1').onclick=()=>act();$('e2').onclick=toMenu;$('e3').onclick=()=>repOpen();$('tp').onclick=pause;
 
 /* ===== ネット対戦 =====
    サーバーなし。同じ合言葉の人の presence だけで同期する。
