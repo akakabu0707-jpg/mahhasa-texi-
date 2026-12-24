@@ -952,7 +952,7 @@ function note(t,c){$('up').textContent=t;$('up').style.color=c;ut=1.8;lr=me.rank
 function plan(c,sl,lim){const L=c.s+c.v*.45,b0=home(c,c.s),V=Math.max(c.v,c.vm*c.pace+(c.pk?PACT:0)+(c.dr>0?12*(c.dk??1):0)+(c.boost>0?25:0)),bl=home(c,L);frame(L,F2);const kv=(F2.kh+T.kh[Math.floor(wrap(L+60)/T.ds)%T.n])*.5*V;
  const hunt=c.cd<.5&&hungry(c)?(2+9*c.ag)*(1.3-c.en/120):0,N0=[];for(const o of cars){if(o==c||o.dead||o.fall)continue;let d=o.s-c.s;d-=Math.round(d/T.L)*T.L;if(d<-13||d>RANGE)continue;N0.push([d,o.x-home(c,o.s),o.v+(o.boost>0?10:0),hunt&&d<48&&o.en>14&&!(o.inv>.6)&&!ally(c,o)&&(o!=me||S.diff>0)?hunt*(o.en>45?1.2:1):0])}
  const cur=c.x-b0;let best=c.of||0,bs=1e9;for(let i=-6;i<=6;i++){const f=i*5.2,x=bl+f;if(Math.abs(x)>lim&&i)continue;
-  let q=Math.abs(f)*.05+Math.abs(f-(c.of||0))*.14-kv*f*.8+R01()*(1-sl)*5;if(Math.abs(kv)>.25)q+=Math.abs(f)*.12;let tow=0,pr=0;
+  let q=Math.abs(f)*.05+Math.abs(f-(c.of||0))*.14-kv*f*.8+R01()*(1-sl)*5;if(Math.abs(kv)>.25)q+=Math.abs(f)*.12;if(c.hp)q+=Math.abs(f-(c.of||0))*(c.hp.st?.4:.15);let tow=0,pr=0;
   for(const[d,y,v,hu]of N0){const e=Math.abs(y-f),dv=V-v;if(hu&&e>3.8&&e<9.5)pr=Math.max(pr,hu*(1-Math.max(0,d)/70));if(d>9){if(e<6.2&&dv>0){const near=1-d/RANGE;q+=dv*near*(e<4.6?1.25:.7)+(d<26?5:0)}if(e<3.6&&d<70&&dv<9)tow=Math.max(tow,6)}
    else{if(e<5.4)q+=16;if((y-cur)*(y-f)<0)q+=11}}
   q-=tow+pr;if(q<bs){bs=q;best=f}}c.of=best}
@@ -975,8 +975,8 @@ function think(c,dt){
  if(c.av&&!(c.nx&&hungry(c)&&ag>.3&&c.cd<=0)&&!(o&&c.fg>(c.v-o.v)*.5+13))tx+=c.av*(goal==3?2.5:goal?6:2.5);
  for(const h of T.mud)if(wrap(h.b-ws)<h.b-h.a+160){if(h.x0+h.x1>0)tx=Math.min(tx,h.x0*w-3);else tx=Math.max(tx,h.x1*w+3)}
  {const q=dodge(c,tx,lim,sl,ws,w);if(q!==tx){tx=q;goal=4}}
- if(c.hp&&goal!=4)tx=whim(c,tx,lim);tx=clamp(tx,-lim,lim);const sp=goal?0:(LN(c.s+la+12)-LN(c.s+la-12))/24;
- const want=goal==3?clamp((tx-c.x)/Math.max(26,pg-12)*1.35,-.36,.36):clamp((tx-px)*(.02+.016*sl)+sp*.3,-.36,.36),hp=c.hp,kk=(hp?lerp(F.kh,T.kh[Math.floor(wrap(c.s+c.v*(hp.lag+.05))/T.ds)%T.n],hp.an):F.kh)*AS()*c.v,st0=((want-c.th-(hp?hp.an*clamp(((c.ss||0)*c.tn-F.kh*AS()*c.v)*(hp.lag+.04),-.2,.2):0))*4.5+kk)/c.tn;c.steer=clamp(st0,-1,1);c.drift=Math.abs(st0)>1.05;
+ if(c.hp)tx=calm(c,goal!=4?whim(c,tx,lim):tx,goal,dt);tx=clamp(tx,-lim,lim);const sp=goal||c.hp&&c.hp.st?0:(LN(c.s+la+12)-LN(c.s+la-12))/24;
+ const want=goal==3?clamp((tx-c.x)/Math.max(26,pg-12)*1.35,-.36,.36):c.hp&&goal!=4?aim(c,tx-px,sp,goal):clamp((tx-px)*(.02+.016*sl)+sp*.3,-.36,.36),hp=c.hp,kk=(hp?lerp(F.kh,T.kh[Math.floor(wrap(c.s+c.v*(hp.lag+.05))/T.ds)%T.n],hp.an):F.kh)*AS()*c.v,st0=((want-c.th-(hp?hp.an*clamp(((c.ss||0)*c.tn-F.kh*AS()*c.v)*(hp.lag+.04),-.2,.2):0))*(hp?hp.st?2.6:3.8:4.5)+kk)/c.tn;c.steer=clamp(st0,-1,1);c.drift=Math.abs(st0)>1.05;
  if(cliff&&Math.abs(px)>F.w-6){c.steer=-Math.sign(px);c.drift=1} // 崖際では何より戻ることを優先
  c.brake=0;const pc=c.pace+(c.fg<26&&c.fo&&(c.fo==me||c.fo.hum)?.03:0);c.gas=c.v<(c.vm+(c.pk?PACT:0)+(c.boost>0?c.bp:0)+(c.dr>0?14*(c.dk??1)*sl:0))*pc&&!(Math.abs(kk)>c.tn*(.42+.75*sl)); // 腕が悪いとカーブでアクセルを抜く
  // ブースト：回復帯に着くころ空になる配分。最終周は使い切る
@@ -1127,7 +1127,7 @@ function resume(){A.init();st.s='race';A.play=true;for(const k in K)K[k]=0;show(
 if(!Object.keys(S.best).length)$('kd').open=true;{const f=$('fs'),d=document.documentElement;if(touch&&document.fullscreenEnabled&&d.requestFullscreen){f.hidden=false;f.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await d.requestFullscreen({navigationUI:'hide'});await screen.orientation?.lock?.('landscape')}}catch(e){}};document.addEventListener('fullscreenchange',()=>{f.textContent=document.fullscreenElement?'全画面をやめる':'全画面にする';size()})}}$('start').onclick=toSelect;$('go2').onclick=enter;$('bk').onclick=()=>RM?room():toMenu();$('go3').onclick=run;$('e1').onclick=()=>act();$('e2').onclick=toMenu;$('e3').onclick=()=>repOpen();$('tp').onclick=pause;
 
 /* ===== レート戦：コースが毎回変わるエンドレス。相手は全員CPUだが、人間の癖をまねる =====
-   ・操作はキーの「押す／離す」だけ。見てから手が動くまでに遅れがあり、ときどき見落とす、切りすぎる
+   ・直線では狙った列を真っすぐ走り、必要なときだけ動く。見てから手が動くまでに遅れがあり、ときどき見落とす、切りすぎる
    ・後ろに付かれると焦り、当てられると根に持つ。ブーストの使い方や攻撃の好き嫌いは人それぞれ
    ・機体の性能はプレイヤーと同じ。強さの差は腕（正確さ、遅れ、ミスの数）だけ */
 const NAMES='ゆうき,たけし,みかん大臣,ねこぱんち,しろくま,kaito,あおい,マサ,ぽんず,tomo_racer,りんご飴,ハヤテ丸,おもち,sora,けんちゃん,つばめ号,Rin,寝不足,もやし,がんも,ryo,きなこ,ゼロから,夜更かし組,Mike,たぬき寝入り,うどん,そば派,こたつ番長,なぎ,カレー部,haru,メロン,とんかつ,ひよこ豆,Leo,さすらい人,からあげ,てつや,まめしば,あずき,yuzu,ほうじ茶,ポン酢,ながれぼし,ぶんちょう,だいふく,K2,すずめ,おにぎり,かつお,saku,バナナ丸,ペンギン係,みそ汁,つくね,のんびり屋,最後尾,一番星,むぎちゃ,ごまだれ,ナッツ,Jin,いくら,へいた,ころね,わらび餅,シロップ,たまご,えびす,とまと,あまなつ,mizu,わさび,しんじ,ちくわ,らっきょ,はちみつ,どんぐり,くじら雲,まさお,ニボシ,ふうりん,梅干し,taka,もなか,ほたて,ゆず胡椒,ぬりかべ君,おかゆ,なつき,rei,こんぶ,ジャム,はんぺん,さば味噌,もも,よもぎ,kei,しめじ,たいやき,なめこ,ロク,みぞれ,ヨシ,ころっけ,ラムネ,すだち,naru,あんこ'.split(',');
@@ -1137,20 +1137,27 @@ const any=a=>a[R01()*a.length|0];
 function persona(r,used){let n,k=0;do n=any(NAMES);while(used.has(n)&&k++<400);used.add(n);r=Math.round(clamp(r,350,TOP+60));const q=R01();return{n,r,sk:r,ag:q<.3?R01()*.15:q<.75?.25+R01()*.4:.7+R01()*.3,hot:R01(),nv:R01(),bs:any([0,0,1,2]),sd:R01()*2-1,talk:R01(),gm:0,js:0}}
 /* レースごとの準備。腕前に、その日の調子（±）が乗る */
 function sit(c,p){c.hp=p;if(!p)return;const u=can(p.sk+gs()*70);p.u=u;c.ace=0;c.nk=p.n;c.s0=.12+.88*Math.pow(u,.8);c.pace=.9+.11*Math.pow(u,.8);c.mx=(1-u)*.8*R01()+R01()*.3;c.ox=(R01()*2-1)*(1.2+3.4*(1-u));c.k0=u;c.ag=p.ag;
- p.lag=.025+.125*(1-u)+R01()*.02;p.rt=.04+R01()*.16+(1-u)*.35*R01();p.q=[];p.e=0;p.k=0;p.kt=0;p.sl=0;p.sk_=0;p.g=null;p.gt=0;p.hold=.062+.04*(1-u);p.an=.35+.65*Math.pow(u,.7)}
+ p.lag=.015+.135*(1-u)+R01()*.02;p.rt=.04+R01()*.16+(1-u)*.35*R01();p.q=[];p.k=0;p.hx=null;p.nx=0;p.st=0;p.sl=0;p.sk_=0;p.g=null;p.gt=0;p.an=.35+.65*Math.pow(u,.7)}
 /* 仕返し：当ててきた相手が近くにいる間は、横に並びにいく */
 function whim(c,tx,lim){const p=c.hp,g=p.g;if(!g||p.gt<st.t||g.dead||g.fall||g.fin)return tx;const d=g.s-c.s;if(d<-9||d>75)return tx;return d<14?lerp(tx,g.x+(Math.sign(c.x-g.x)||1)*5,.75):lerp(tx,g.x,.5)}
+/* 落ち着き：直線では狙う列を一度決めたら、はっきりした理由（抜く、よける、加速板、引っぱってもらう）ができるまで変えない。
+   だいたい合っていれば何も押さずに真っすぐ流す */
+function calm(c,tx,goal,dt){const p=c.hp,K=.0013,ws=wrap(c.s),k3=T.kh[Math.floor(wrap(ws+c.v*.7)/T.ds)%T.n];p.st=Math.abs(F.kh)<K&&Math.abs(F2.kh)<K&&Math.abs(k3)<K*1.6&&goal!=4;if(p.hx==null)p.hx=p.tg=tx;
+ if(!p.st){p.tg=tx;p.hx+=(tx-p.hx)*(1-Math.exp(-dt*(goal==4?30:7)));return p.hx}
+ const d=Math.abs(tx-p.tg),rush=goal>1||Math.abs(c.av||0)>.6;if(d>(rush?2.2:4.2+2*(1-p.u))&&(st.t>p.nx||rush&&st.t>p.nx-.6)){p.tg=tx;p.nx=st.t+1.1+R01()*1.2}
+ p.hx+=(p.tg-p.hx)*(1-Math.exp(-dt*3.2));return p.hx}
+/* 寄せ方：直線では1秒ほどかけてゆるやかに、急ぐ理由があれば少し早く。行き過ぎて戻る、を繰り返さない強さにしてある */
+const aim=(c,e,sp,goal)=>{const p=c.hp;if(!p.st)return clamp(e*(.011+.018*p.u*p.u)+sp*.8,-.34,.34);const z=.8+1.4*(1-p.u),r=goal>1||p.g&&p.gt>st.t||Math.abs(c.av||0)>.9;e=Math.abs(e)<z?0:e-Math.sign(e)*z;return clamp(e*(r?.0125:.0075),r?-.2:-.11,r?.2:.11)};
 const mad=(p,q)=>p.hp?(p.hp.g==q&&p.hp.gt>st.t?5:1)*(q==me?1+p.hp.gm*.6:1):1;
 function struck(q,p){const h=q.hp;if(p==me&&h)h.gm=Math.min(4,h.gm+1);if(!h)return;h.sl=Math.max(h.sl,.15+(1-h.u)*.35);if(R01()<.25+h.hot*.75){h.g=p;h.gt=st.t+10+h.hot*30}if(p==me)h.by=1;}
 function pilot(c,dt){const p=c.hp,u=p.u;think(c,dt);c.st_=c.steer;
  // 目で見てから手が動くまでの遅れ
  p.q.push([st.t,c.steer,c.gas]);while(p.q.length>1&&p.q[1][0]<=st.t-p.lag)p.q.shift();let a=p.q[0][1],gas=p.q[0][2];
  // うっかり：見落とし、切りすぎ、よそ見。背後に付かれるほど、混んでいるほど増える
- if(p.sl>0){p.sl-=dt;a=p.sm==1?0:p.sm==2?p.ls:a}else{const pr=(c.bk?1+p.nv*1.2:1)*(1+(c.cr||0)*.12)*(c.lap>=LAPS&&c.rank<=3?1.25:1);if(st.t>2&&R01()<dt*pr*(.006+.075*Math.pow(1-u,1.4))){p.sm=R01()<.45?1:R01()<.7?2:3;p.ls=p.k||Math.sign(a);p.sl=p.sm==3?0:.12+R01()*(.12+.3*(1-u));if(p.sm==3)c.nq=(R01()*2-1)*(4+9*(1-u)),c.nt=.7}}
- if(c.cliff&&(u>.45||Math.abs(c.x)>F.w-7)){a=c.steer;p.kt=Math.min(p.kt,.02);if(Math.abs(a)>.75){p.k=0;p.e=Math.sign(a)*.1}} // 崖では集中して、遅れずに操作する
- // キーは全開か、離すか。細かく叩いて曲がる量を作る
- p.kt-=dt;p.e=clamp(p.e+(a-p.k)*dt,-.12,.12);if(p.kt<=0){const k=p.e>.02?1:p.e<-.02?-1:0;if(k!=p.k){p.k=k;p.kt=p.hold*(.7+R01()*.6)}}
- c.steer=p.k;if(u>.35&&T.hole.length){const w=wrap(c.s);for(const h of T.hole){const g=wrap(h.a-w);if(g<190||w>=h.a-1&&w<h.b)c.steer=c.st_}} // 床が消える所の手前では、慎重に細かく合わせる
+ if(p.sl>0){p.sl-=dt;a=p.sm==1?0:p.sm==2?p.ls:a}else{const pr=(c.bk?1+p.nv*1.2:1)*(1+(c.cr||0)*.12)*(c.lap>=LAPS&&c.rank<=3?1.25:1);if(st.t>2&&R01()<dt*(p.st?.35:1)*pr*(.006+.075*Math.pow(1-u,1.4))){p.sm=p.st?3:R01()<.45?1:R01()<.7?2:3;p.ls=p.k||Math.sign(a);p.sl=p.sm==3?0:.12+R01()*(.12+.3*(1-u));if(p.sm==3)c.nq=(R01()*2-1)*(4+9*(1-u)),c.nt=.7}}
+ if(c.cliff&&(u>.45||Math.abs(c.x)>F.w-7))a=c.steer; // 崖では集中して、遅れずに操作する
+ // 手の動きはなめらか。直線の小さなずれは気にしない
+ if(p.st&&Math.abs(a)<.09)a=0;p.k+=(a-p.k)*(1-Math.exp(-dt*(9+7*u)));if(Math.abs(p.k)<.02&&!a)p.k=0;c.steer=p.k;if(u>.35&&T.hole.length){const w=wrap(c.s);for(const h of T.hole){const g=wrap(h.a-w);if(g<190||w>=h.a-1&&w<h.b)c.steer=c.st_}} // 床が消える所の手前では、慎重に細かく合わせる
  c.gas=gas&&st.t>p.rt;
  // ブーストの癖：1 すぐ使う、2 最終周まで取っておく
  if(c.lap>=2&&!(c.boost>.1)&&!c.cliff&&Math.abs(F.kh)<.004&&p.bs==1&&c.en>c.bc+4+u*18&&R01()<dt*1.2)doBoost(c);
