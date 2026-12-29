@@ -417,7 +417,7 @@ function buildTrack(def,gm){
   // 最速ライン：内側を通って縮まる距離と、切り込みで失う速度の釣り合いを取る（曲がりの二乗×B＋蛇行ぶん−内側の得）
   const B=1000,mg=3.5,Y=X.slice(),kk=.62,u2=i=>(Y[I(i-1)]-2*Y[i]+Y[I(i+1)])/(h*h)+kk*k[i],hs=2*B*6/h**4+2/(h*h),bl=lo.map((v,i)=>{const a=Math.floor(i*M/m);return t.e[a]?-(t.w[a]-mg):v}),bh=hi.map((v,i)=>{const a=Math.floor(i*M/m);return t.e[a]?t.w[a]-mg:v});
   for(let n=0;n<3000;n++)for(let i=0;i<m;i++){const g=-k[i]+2*B*(u2(I(i-1))-2*u2(i)+u2(I(i+1)))/(h*h)-(Y[I(i-1)]-2*Y[i]+Y[I(i+1)])/(h*h);Y[i]=clamp(Y[i]-1.5*g/hs,bl[i],bh[i])}
-  let sp=null;Object.defineProperty(t,'sp',{get:()=>sp||(sp=pathOf(t,tour(t,Y,k,bl,bh,h,m,M),m))}); // 名手が走る道筋。必要になったときに一度だけ解く
+  const sp=[];t.way=c=>{const j=c.fkS<0&&t.split.length?1:0;return sp[j]||(sp[j]=pathOf(t,tour(t,Y,k,bl,bh,h,m,M,j?-1:1),m))}; // 名手が走る道筋。必要になったときに一度だけ解く
   t.fast=s=>{const f=((s/t.L)%1+1)%1*m,a=Math.floor(f)%m;return lerp(Y[a],Y[(a+1)%m],f-Math.floor(f))}}
  return t}
 /* ===== コースの目玉 =====
@@ -451,7 +451,13 @@ function gimmick(c,ws,dt){c.lg=0;const w=F.w;
  if(c.h<=.05||!c.air)for(const h of T.hole)if(ws>h.a&&ws<h.b){if(S.diff==0||c.fin){c.h=.5;c.vh=52;c.air=1;continue}c.fall=.01;c.wv=F.T.clone().multiplyScalar(c.v*.8).addScaledVector(F.U,-12);if(c==me){say('落下',1.2);A.fx('hit')}return true}
  return false}
 /* CPUの分かれ道：早めに左右どちらかへ寄る */
-function dodge(c,tx,lim,sl,ws,w){for(const p of T.split){const d=p.a-ws;if(d<c.v*1.6&&ws<p.b+4&&d>-900){const m=p.hw+3.4;if(Math.abs(tx)<m)return Math.sign(Math.abs(c.x)>1.5?c.x:tx||c.x||1)*Math.min(lim,m)}}return tx}
+/* 次の分かれ道。近づいたら左右を一度だけ決める：エナジーが減っていれば回復帯のある右、残っていれば加速板のある左。混んでいる側は避ける */
+function fork(c,ws){for(const p of T.split){const d=p.a-ws;if(d>560||ws>p.b+6){if(c.fkP==p)c.fkP=null;continue}
+  if(c.fkP!=p){c.fkP=p;let R=(100-c.en)*(c.lap>=2||c.s>T.L*.8?1:.25)-26+c.x*.7+(R01()-.5)*16;for(const o of cars){if(o==c||o.dead||o.out)continue;const g=o.s-c.s;if(g>-30&&g<200)R-=5*(o==me||o.hum?Math.sign(o.x):o.fkP==p?o.fkS:0)}c.fkS=R>0?1:-1;c.fkL=(c.id*7+c.lap*3)%4}if(d<0&&c.x*c.fkS<0)c.fkS=-c.fkS;/* 入り口で反対側に入ってしまったら、その側を走る */return p}return null}
+/* 分離帯の向こう側にある帯や板は、目標にしない */
+const beyond=(c,s,x)=>!!c.fkP&&s>c.fkP.a-60&&s<c.fkP.b&&x*c.fkS<0;
+/* 選んだ側の通り道に収める。横一列にならないよう、狙う列は車ごとに少しずらす */
+function dodge(c,tx,lim,sl,ws,w){const p=c.fkP;if(!p||ws>p.b+4)return tx;const m=p.hw+3.2,t=tx*c.fkS;return t<m?c.fkS*Math.min(lim,m+(t<m-3?c.fkL*3.2:0)):tx}
 const AS=()=>S.diff?.62:.5;const wrap=s=>((s%T.L)+T.L)%T.L, mk=()=>({P:V(),T:V(),R:V(),U:V(),kh:0,kv:0,w:0,c:0,e:1});
 function frame(s,o){const q=wrap(s)/T.ds,i=Math.floor(q)%T.n,j=(i+1)%T.n,f=q-Math.floor(q);
  for(const k of['P','T','R','U'])o[k].lerpVectors(T[k][i],T[k][j],f);for(const k of['kh','kv','w','c'])o[k]=lerp(T[k][i],T[k][j],f);o.e=T.e[i];return o}
@@ -1689,7 +1695,7 @@ function grid(){me=cars[NET.on?NET.seat:S.mc];for(const c of cars)wear(c,c==me?s
  if(st.prev){const p=[...st.prev].reverse(),i=p.indexOf(st.pm),j=p.indexOf(me.id);if(i>=0&&i!=j){if(j>=0)p[j]=p[i];p[i]=me.id}const q=p.filter(i=>ro.includes(i));for(const i of ro)if(!q.includes(i))q.splice(R01()*(q.length+1)|0,0,i);o=q.map(i=>cars[i])} // 機体を乗りかえても自分の順位は引きつぐ
  if(st.rv){st.rv.ace=1;st.rv.pace=[.965,1.01,1.01][DD()];st.rv.ot=0;st.rv.off=0}if(NET.on)o=NET.order.map(i=>cars[i]);if(st.du)o=[me,st.rv];st.gr=o.map(c=>c.id);
  
- o.forEach((c,i)=>{const m=c.m;Object.assign(c,{s:-18-i*24,x:(i&1?1:-1)*(i&2?11:7),dr:0,wu:0,wt:null,hitt:0,kn:0,atl:0,cw:0,cr:0,ag:.2+((c.id*37)%30)/30*.8,h:0,vh:0,v:0,th:0,ph:0,vx:0,en:100,dead:0,fall:0,fin:0,time:0,boost:0,atk:0,spin:0,cd:0,inv:0,by:null,byt:0,lane:(R01()*2-1)*.7,lt:R01()*4,roll:0,rank:i+1,air:0,lap:0,best:0,ls:0,heal:0,
+ o.forEach((c,i)=>{const m=c.m;Object.assign(c,{s:-18-i*24,x:(i&1?1:-1)*(i&2?11:7),dr:0,wu:0,wt:null,hitt:0,fkP:null,fkS:1,kn:0,atl:0,cw:0,cr:0,ag:.2+((c.id*37)%30)/30*.8,h:0,vh:0,v:0,th:0,ph:0,vx:0,en:100,dead:0,fall:0,fin:0,time:0,boost:0,atk:0,spin:0,cd:0,inv:0,by:null,byt:0,lane:(R01()*2-1)*.7,lt:R01()*4,roll:0,rank:i+1,air:0,lap:0,best:0,ls:0,heal:0,
   vm:VMAX(m),bc:20-m[5]*2,bp:44+m[5]*4,df:1.45-m[4]*.15,gr:3.6+m[6]*.7,tn:1.22+m[6]*.07,ai:0,sl:0,s0:c.s0,nz:0,nt:0});c.cm={u:clamp(c.s0,0,1),hx:null,tg:0,nx:0,st:0};if(RM&&!NET.on)sit(c,c==me?null:RM.ps[c.id]);else{c.hp=null;c.pr=null}c.g.visible=c.sh.visible=true;c.b.visible=true;if(st.du){c.s=-18;c.x=i?9:-9;if(c==st.rv)samurai(c)}});
  st.order=[...o];st.pc=0;st.cm=0;st.pn=0;st.ps=0;st.pa=0;st.bt=0;st.ct=0;st.ko=0;st.hits=st.hm=0;st.t=-4;st.cd=9;st.fin=0;st.msg='';st.sub='';st.camx=me.x;draw(0)}
 /* 決戦のラストサムライ：専用調整の機体（最高速とブーストが少し上）＋見切り。
@@ -1718,14 +1724,14 @@ function pact(dt){st.pc-=dt;if(st.pc>0)return;st.pc=.4;const L=st.order[0];
 function note(t,c){$('up').textContent=t;$('up').style.color=c;ut=1.8;lr=me.rank}
 /* 進路選び：横に並ぶ候補の中から、この先いちばん速く走れそうな列を選ぶ。
    前の車との速度差、横にいる車、カーブの内外の距離差、スリップの得、進路変更の手間を速度(u/秒)に直して比べる */
-function plan(c,sl,lim){const L=c.s+c.v*.45,b0=home(c,c.s),V=Math.max(c.v,c.vm*c.pace+(c.pk?PACT:0)+(c.dr>0?12*(c.dk??1):0)+(c.boost>0?25:0)),bl=home(c,L);frame(L,F2);const kv=(F2.kh+T.kh[Math.floor(wrap(L+60)/T.ds)%T.n])*.5*V;
- const Q=c.pr&&c.pr.ace?c.pr:null,aw=Q&&c.en>15&&!(c.inv>1)&&(c.lap>=2||c.s>T.L*.75)?Q.aw:0,hunt=c.cd<.5&&hungry(c)?(2+9*(Q?Math.min(1,Q.ak):c.ag))*(1.3-c.en/120)*(c.pr?c.pr.hu:1):0,N0=[];for(const o of cars){if(o==c||o.dead||o.fall)continue;let d=o.s-c.s;d-=Math.round(d/T.L)*T.L;if(d<-13||d>RANGE)continue;N0.push([d,o.x-home(c,o.s),o.v+(o.boost>0?Q?Q.vb:10:0),hunt&&d<48&&o.en>14&&!(o.inv>.6)&&!ally(c,o)&&(o!=me||S.diff>0)?hunt*(o.en>45?1.2:1):0,o.dr>0,o.cd<=.6&&hungry(o)&&!ally(c,o)])}
- const cur=c.x-b0;let best=c.of||0,bs=1e9;for(let i=-6;i<=6;i++){const f=i*5.2,x=bl+f;if(Math.abs(x)>lim&&i)continue;
-  let q=Math.abs(f)*(Q?Q.qf:.05)+Math.abs(f-(c.of||0))*.14-(Q?0:kv*f*.8)+R01()*(1-sl)*5;if(Math.abs(kv)>.25)q+=Math.abs(f)*.12;if(c.cm)q+=Math.abs(f-(c.of||0))*((c.cm.st?.4:.15)+(Q?Q.sw:0));let tow=0,pr=0;
+function plan(c,sl,lim){const fk=c.fkP&&wrap(c.s)>c.fkP.a-c.v*1.3&&wrap(c.s)<c.fkP.b,L=c.s+c.v*.45,b0=home(c,c.s),V=Math.max(c.v,c.vm*c.pace+(c.pk?PACT:0)+(c.dr>0?12*(c.dk??1):0)+(c.boost>0?25:0)),bl=home(c,L);frame(L,F2);const kv=(F2.kh+T.kh[Math.floor(wrap(L+60)/T.ds)%T.n])*.5*V;
+ const Q=c.pr&&c.pr.ace?c.pr:null,aw=Q&&c.en>15&&!(c.inv>1)&&(c.lap>=2||c.s>T.L*.75)?Q.aw:0,hunt=c.cd<.5&&hungry(c)?(2+9*(Q?Math.min(1,Q.ak):c.ag))*(1.3-c.en/120)*(c.pr?c.pr.hu:1):0,N0=[];for(const o of cars){if(o==c||o.dead||o.fall)continue;let d=o.s-c.s;d-=Math.round(d/T.L)*T.L;if(d<-13||d>RANGE||fk&&wrap(o.s)>c.fkP.a&&wrap(o.s)<c.fkP.b&&o.x*c.fkS<0)continue;N0.push([d,o.x-home(c,o.s),o.v+(o.boost>0?Q?Q.vb:10:0),hunt&&d<48&&o.en>14&&!(o.inv>.6)&&!ally(c,o)&&(o!=me||S.diff>0)?hunt*(o.en>45?1.2:1):0,o.dr>0,o.cd<=.6&&hungry(o)&&!ally(c,o)])}
+ const cur=c.x-b0;let best=c.of||0,bs=1e9;for(let i=-6;i<=6;i++){const f=i*5.2,x=bl+f;if(Math.abs(x)>lim&&i)continue;const bad=fk&&x*c.fkS<c.fkP.hw+2.4?26+(c.fkP.hw+2.4-x*c.fkS)*.8:0;
+  let q=bad+Math.abs(f)*(Q?Q.qf:.05)+Math.abs(f-(c.of||0))*.14-(Q?0:kv*f*.8)+R01()*(1-sl)*5;if(Math.abs(kv)>.25)q+=Math.abs(f)*.12;if(c.cm)q+=Math.abs(f-(c.of||0))*((c.cm.st?.4:.15)+(Q?Q.sw:0));let tow=0,pr=0;
   for(const[d,y,v,hu,td,arm]of N0){const e=Math.abs(y-f),dv=V-v;if(aw&&arm&&d<16&&e>1.5&&e<14)q+=aw*(1-Math.abs(d)/16);if(hu&&e>3.8&&e<9.5)pr=Math.max(pr,hu*(1-Math.max(0,d)/70));if(d>9){if(e<6.2&&dv>0){const near=1-d/RANGE;q+=dv*near*(e<4.6?1.25:.7)+(d<26?5:0)}if(e<3.6&&d<70&&dv<9)tow=Math.max(tow,Q?Q.tw*(td?Q.td:1):c.pr?c.pr.tw:6)}
    else{if(e<5.4)q+=16;if((y-cur)*(y-f)<0)q+=11}}
   q-=tow+pr;if(q<bs){bs=q;best=f}}c.of=best}
-const RANGE=115,home=(c,s)=>{const a=T.fast(s);if(c.pr)return c.pr.ace?T.sp(s).x+c.ox:a*c.pr.ls+c.ox;const b=T.line(s);return a+(b-a)*c.mx+c.ox};
+const RANGE=115,home=(c,s)=>{const a=T.fast(s);if(c.pr)return c.pr.ace?T.way(c)(s).x+c.ox:a*c.pr.ls+c.ox;const b=T.line(s);return a+(b-a)*c.mx+c.ox};
 /* ===== 名手の操縦（レート2650より上） =====
    ・道筋を先に決める：回復帯と加速板をすべて通る条件で、いちばん速い横位置の列をコースごとに解いておく
    ・その道筋に乗り続けるのに必要な向きを逆算してハンドルを切る
@@ -1733,20 +1739,24 @@ const RANGE=115,home=(c,s)=>{const a=T.fast(s);if(c.pr)return c.pr.ace?T.sp(s).x
    機体の性能、スリップ、ブーストの式はプレイヤーとまったく同じ */
 function pathOf(T,Y,m){const h=T.L/m,o={x:0,d:0,c:0};return s=>{const f=((s/T.L)%1+1)%1*m,i=Math.floor(f),u=f-i,a=Y[(i-1+m)%m],b=Y[i%m],c=Y[(i+1)%m],d=Y[(i+2)%m],w=1-u;o.x=(w*w*w*a+(3*u*u*u-6*u*u+4)*b+(-3*u*u*u+3*u*u+3*u+1)*c+u*u*u*d)/6;o.d=(-w*w*a+(3*u*u-4*u)*b+(-3*u*u+2*u+1)*c+u*u*d)/(2*h);o.c=(w*a+(3*u-2)*b+(1-3*u)*c+u*d)/(h*h);return o}}
 /* 道筋を解く。k は曲がり、bl〜bh は走れる幅。帯と板の区間だけ幅をせばめて、走行ラインの式をもう一度ゆるめる */
-function tour(t,Y0,k,bl,bh,h,m,M){let Y=Y0.slice();const lo=bl.slice(),hi=bh.slice(),B=1000,kk=.62,I=i=>(i+m)%m,hs=2*B*6/h**4+2/(h*h),W=i=>t.w[Math.floor(I(i)*M/m)],set=(i,a,b)=>{i=I(i);lo[i]=Math.max(bl[i],Math.min(a,bh[i]));hi[i]=Math.min(bh[i],Math.max(b,bl[i]))};
- for(const z of t.heal)for(let i=Math.ceil((z.a+4)/h);i*h<z.b-14;i++)set(i,(z.x0+.07)*W(i),(z.x1-.07)*W(i));
- {const D=[...t.dash].sort((a,b)=>a.s-b.s),U=new Set();for(const d of D){if(U.has(d))continue;const g=D.filter(e=>Math.abs(e.s-d.s)<30);g.forEach(e=>U.add(e));const i=Math.round((d.s+6)/h),y=Y0[I(i)],b=g.reduce((a,e)=>Math.abs(e.x*W(i)-y)<Math.abs(a.x*W(i)-y)?e:a),x=b.x*W(i);for(const j of[i-1,i])set(j,x-4,x+4)}}
+function tour(t,Y0,k,bl,bh,h,m,M,sd){let Y=Y0.slice();const lo=bl.slice(),hi=bh.slice(),B=1000,kk=.62,I=i=>(i+m)%m,hs=2*B*6/h**4+2/(h*h),W=i=>t.w[Math.floor(I(i)*M/m)],set=(i,a,b)=>{i=I(i);lo[i]=Math.max(bl[i],Math.min(a,bh[i]));hi[i]=Math.min(bh[i],Math.max(b,bl[i]))};
+ const off=(s,x)=>t.split.some(p=>s>p.a-60&&s<p.b&&x*sd<0);for(const p of t.split)for(let i=Math.ceil((p.a-50)/h);i*h<p.b+16;i++){const q=clamp(Math.min((i*h-p.a+70)/p.tp,(p.b+40-i*h)/p.tp),0,1),e=p.hw*q+4;sd>0?set(i,e,99):set(i,-99,-e)}
+ for(const z of t.heal)if(!off(z.a+30,z.x0))for(let i=Math.ceil((z.a+4)/h);i*h<z.b-14;i++)set(i,(z.x0+.07)*W(i),(z.x1-.07)*W(i));
+ {const D=t.dash.filter(d=>!off(d.s,d.x)).sort((a,b)=>a.s-b.s),U=new Set();for(const d of D){if(U.has(d))continue;const g=D.filter(e=>Math.abs(e.s-d.s)<30);g.forEach(e=>U.add(e));const i=Math.round((d.s+6)/h),y=Y0[I(i)],b=g.reduce((a,e)=>Math.abs(e.x*W(i)-y)<Math.abs(a.x*W(i)-y)?e:a),x=b.x*W(i);for(const j of[i-1,i])set(j,x-4,x+4)}}
  const u2=i=>(Y[I(i-1)]-2*Y[i]+Y[I(i+1)])/(h*h)+kk*k[i];for(let i=0;i<m;i++)Y[i]=Math.min(hi[i],Math.max(lo[i],Y[i]));
  for(let n=0;n<4000;n++)for(let i=0;i<m;i++){const g=-k[i]+2*B*(u2(I(i-1))-2*u2(i)+u2(I(i+1)))/(h*h)-(Y[I(i-1)]-2*Y[i]+Y[I(i+1)])/(h*h);Y[i]=Math.min(hi[i],Math.max(lo[i],Y[i]-1.5*g/hs))}
  for(let n=0;n<2;n++)Y=Y.map((v,i)=>v*.5+Y[I(i+1)]*.25+Y[I(i-1)]*.25);return Y}
 const khq=s=>{const q=wrap(s)/T.ds,i=Math.floor(q)%T.n,f=q-Math.floor(q);return T.kh[i]+(T.kh[(i+1)%T.n]-T.kh[i])*f};
 /* tx＝いま走りたい横位置、goal＝その理由（2 回復帯、4 障害）。返り値はハンドルの切れ角（1を超えたらドリフト） */
-function ace(c,dt,tx,la,goal,P){const v=c.v,far=goal==2&&c.hs>0,o1=tx-T.sp(far?c.s+c.hs:c.s+la).x,q0=T.sp(c.s),x0=q0.x,d0=q0.d;
+function ace(c,dt,tx,la,goal,P){const v=c.v,W=T.way(c),far=goal==2&&c.hs>0,o1=tx-W(far?c.s+c.hs:c.s+la).x,q0=W(c.s),x0=q0.x,d0=q0.d;
+ if(c.wy!=W){if(c.wy&&c.fo2!=null){const z=c.wy(c.s);c.fo2+=z.x-x0;c.ot=null;c.fv+=v*(z.d-d0)}c.wy=W} // 左右の道筋を乗りかえるときも、なめらかにつなぐ
  // 道筋からのずれ（抜くとき、よけるとき）は、急ぎ具合に応じた速さで、なめらかに移る
  if(c.fo2==null||Math.abs(c.x-x0-c.fo2)>P.rs){c.fo2=c.x-x0;c.fv=v*Math.sin(c.ph)+c.vx*.5-v*d0}
- const wn=goal==4?6:far?clamp(P.w2*v/Math.max(30,c.hs),P.w1,6):P.w1,ac=clamp(wn*wn*(o1-c.fo2)-2*wn*c.fv,-P.am,P.am);c.fv+=ac*dt;c.fo2+=c.fv*dt;
- const q=T.sp(c.s+v*P.tp),AA=AS(),kd=khq(c.s+v*P.tp),k1=khq(c.s+v*(P.tp+.1)),gr=c.gr*(c.drift?.75:1),e=c.x-(x0+c.fo2),ph=clamp((v*q.d+c.fv-P.kx*e-c.vx*.6)/v,-.6,.6),pd=(v*v*q.c+ac)/v,ta=ph+(pd+AA*kd*v)/gr;
- return((ta-c.th)*P.kt+AA*(k1-kd)*v/(.1*gr)+AA*khq(c.s+v*P.tk)*v+pd)/c.tn}
+ const up_=clamp((v/c.vm-.7)/.28,0,1),wn=(goal==4?6:far?clamp(P.w2*v/Math.max(30,c.hs),P.w1,6):P.w1)*(.2+(1-.2)*up_),am=P.am*(.1+.9*up_),jr=goal==4||far?30:P.jr;c.ot=c.ot==null?o1:c.ot+(o1-c.ot)*(1-Math.exp(-dt*jr));const ac=clamp(wn*wn*(c.ot-c.fo2)-2*wn*c.fv,-am,am);c.fv+=ac*dt;c.fo2+=c.fv*dt;
+ const q=W(c.s+v*P.tp),AA=AS(),kd=khq(c.s+v*P.tp),k1=khq(c.s+v*(P.tp+.1)),gr=c.gr*(c.drift?.75:1),e=c.x-(x0+c.fo2),ph=clamp((v*q.d+c.fv-P.kx*e-c.vx*.6)/v,-.6,.6),pd=(v*v*q.c+ac)/v,ta=ph+(pd+AA*kd*v)/gr;
+ if(v<20)return 0;const a=((ta-c.th)*P.kt+AA*(k1-kd)*v/(.1*gr)+AA*khq(c.s+v*P.tk)*v+pd)/c.tn;
+ // 直線でほぼ思いどおりに走れている間は、手を止める
+ const hold=Math.abs(kd)<.001&&P.dz?clamp(Math.max(Math.abs(e)/P.dz,Math.abs(c.fv)/3/P.dz,Math.abs(v*(c.ph-q.d))/3/P.dz)*1.4-.7,0,1):1;return a*hold*clamp((v-20)/60,0,1)}
 /* 1の距離あたりに使ってよいエナジー。足りなくなる所と、満タンであふれる所の両方を避ける、いちばん平らな配分 */
 function budget(c,P){const ws=wrap(c.s),left=LAPS*T.L-c.s,H=T.hs||(T.hs=[...T.heal].sort((a,b)=>a.a-b.a)),n=H.length,e=c.en-P.res;let lo=0,hi=1e9,cum=0;
  if(n){let k=0;while(k<n&&H[k].b-20<ws)k++;for(let i=0;i<LAPS*n;i++,k++){const h=H[k%n],o=(k/n|0)*T.L,g1=h.b+o-ws,g0=Math.max(0,h.a+o-ws);if(g0>left)break;
@@ -1754,15 +1764,15 @@ function budget(c,P){const ws=wrap(c.s),left=LAPS*T.L-c.s,H=T.hs||(T.hs=[...T.he
    cum+=42*(g1-g0-(g0>0?20:0))/210*P.hr;const m=(c.en+cum-100)/g1;if(m>hi)return hi;if(m>lo)lo=m}}
  return Math.max(lo,Math.min(hi,(e+cum)/Math.max(60,left)))}
 function think(c,dt){
- const D=DD(),ws=wrap(c.s),ag=c.ag,sl=c.sl=skill(c),LN=s=>home(c,s),P=c.pr,Q=P&&P.ace?P:null,la=P?c.v*P.lk+P.l0:c.v*(sl>.8?.2:.52-.27*sl)+10,last=c.lap>=LAPS,left=LAPS*T.L-c.s;frame(c.s+la,F2);const cliff=!F2.e||!F.e||!T.e[Math.floor(wrap(c.s+c.v*.9)/T.ds)%T.n],w=F2.w,lim=w-(cliff?11:3.5),px=c.x+(c.v*Math.sin(c.ph)+c.vx*.8)*.3;c.cliff=cliff;c.lt-=dt;if(c.lt<0){c.lt=2+R01()*4;c.lane=R01()*2-1}
+ const D=DD(),ws=wrap(c.s),ag=c.ag,sl=c.sl=skill(c),LN=s=>home(c,s),P=c.pr,Q=P&&P.ace?P:null,la=P?c.v*P.lk+P.l0:c.v*(sl>.8?.2:.52-.27*sl)+10,last=c.lap>=LAPS,left=LAPS*T.L-c.s;fork(c,ws);frame(c.s+la,F2);const cliff=!F2.e||!F.e||!T.e[Math.floor(wrap(c.s+c.v*.9)/T.ds)%T.n],w=F2.w,lim=w-(cliff?11:3.5),px=c.x+(c.v*Math.sin(c.ph)+c.vx*.8)*.3;c.cliff=cliff;c.lt-=dt;if(c.lt<0){c.lt=2+R01()*4;c.lane=R01()*2-1}
  c.nt-=dt;if(c.nt<0){c.nt=.6+R01()*1.6;c.nq=(R01()*2-1)*(1-sl)*9}c.nz=lerp(c.nz,c.nq||0,dt*2); // 腕なりのブレ
  c.cw=lerp(c.cw||0,Math.min(1,c.cr/4),dt*2);c.pt-=dt;if(c.pt<=0){c.pt=.16+R01()*.1;plan(c,sl,lim)}frame(c.s+la,F2);let tx=LN(c.s+la)+c.of+c.nz,goal=0,pg=1e9;
  // 回復帯：次の区間で使う分を見込んで、帯の中のいちばん近い位置を走る
- let hg=1e9;c.hs=0;for(const h of T.heal){const g=wrap(h.a-ws),inn=ws>=h.a&&ws<h.b-20;hg=Math.min(hg,inn?0:g);
+ let hg=1e9;c.hs=0;for(const h of T.heal){if(beyond(c,h.a+30,h.x0))continue;const g=wrap(h.a-ws),inn=ws>=h.a&&ws<h.b-20;hg=Math.min(hg,inn?0:g);
   if(Q){if(goal==2||last&&left-(inn?0:g)<c.en*Q.hs2)continue;const sr=inn?c.s+la:c.s+g+Q.ha,W=T.w[Math.floor(wrap(sr)/T.ds)%T.n],q=clamp(LN(sr)+c.of,(h.x0+.1)*W,(h.x1-.1)*W);if((inn||g<Q.hd+Q.hx*Math.abs(q-c.x))&&c.en<Q.hz){tx=q;goal=2;c.hs=inn?0:g+Q.ha}continue}
   if((inn||g<(P?P.hd:260))&&c.en<(P?P.hz:last?72:94)&&!(last&&left<900)){const a=(h.x0+.1)*w,b=(h.x1-.1)*w;tx=clamp(c.x,a,b);goal=2}}
  // 加速板
- if(!Q){let bd=1e9,bx=0;for(const d of T.dash){const g=wrap(d.s+4-ws);if(g>320||g<2)continue;const e=Math.abs(d.x*w-c.x);if(e>g*(P?P.dk:.3)+(P?P.d0:6)||!P&&((c.id*7+c.lap*5+(d.s|0))%10)/10>.45+.6*sl)continue;const k=g*.2+e;if(k<bd){bd=k;pg=g;bx=d.x*w+c.lane*3.5;goal=3}}if(goal==3)tx=bx}
+ if(!Q){let bd=1e9,bx=0;for(const d of T.dash){const g=wrap(d.s+4-ws);if(g>320||g<2||beyond(c,d.s,d.x))continue;const e=Math.abs(d.x*w-c.x);if(e>g*(P?P.dk:.3)+(P?P.d0:6)||!P&&((c.id*7+c.lap*5+(d.s|0))%10)/10>.45+.6*sl)continue;const k=g*.2+e;if(k<bd){bd=k;pg=g;bx=d.x*w+c.lane*3.5;goal=3}}if(goal==3)tx=bx}
  // 駆け引き
  const o=c.fo,b=c.bk;c.hold=0;if(goal<2){
   if(o&&Math.abs(tx-o.x)<4.5){tx=lerp(tx,o.x,.9); // 同じ列にいるなら真後ろで引っぱってもらう
@@ -1992,15 +2002,15 @@ const TIER=[[0,'ビギナー','#b8c0d0'],[1200,'ブロンズ','#e09a60'],[1400,'
 const LOW={lk:.2,l0:10,gT:1.17,kl:.008,b0:70,b1:18,b2:8,br:6.4,pg:230,g:.029,sp:.7,t1:2.6,t2:4.2,hz:94,ls:1,cw:6,hd:260,dk:.3,d0:6,dc:1.35,bl:1,hu:1,s1:.0075,s2:.0125,cz:1,tw:6,dr:1.05,ov:0},
  PRO={lk:.155,l0:20.2,gT:3.5,kl:.0129,b0:36,b1:19.5,b2:20.9,br:33,pg:190,g:.0417,sp:1.32,t1:3.2,t2:3.33,hz:87.4,ls:1.032,cw:6.2,hd:248,dk:.418,d0:6.5,dc:1.34,bl:.88,hu:.58,s1:.0077,s2:.0125,cz:1,tw:5.6,dr:.64,ov:90},
  /* 名手の操縦の値。ACE0 が2650の腕、ACE1 が3400 の腕で、間をレートでつなぐ */
- ACE0={lk:0.25,l0:19,gT:3.5,kl:0.0223,br:8,pg:219.6981,ov:90.0,dr:1.1,bl:1.4,hu:0.2048,tw:6,cz:1.0,cw:6.3788,rs:3.1443,w1:2.4,w2:4.2,am:60,tp:0.0,kx:2.6,kt:7,tk:0.0,hs:8,hz:88,hd:70,hx:5,ha:7.1525,hs2:14,res:10,hr:0.8,bk:1.2,qf:0.12,aw:0,ak:0.45,ae:80,vb:23.2164,td:1,fb:0,sw:1.4},
- ACE1={lk:0.05,l0:23.3641,gT:3.5,kl:0.0223,br:59.3306,pg:219.6981,ov:90.0,dr:1.2021,bl:1.4,hu:0.2048,tw:16.7779,cz:1.0,cw:6.3788,rs:3.1443,w1:3.3519,w2:4.6578,am:211.9702,tp:0.0,kx:3.3488,kt:17.8832,tk:0.0,hs:43.7303,hz:96.3574,hd:20.0,hx:2.0,ha:7.1525,hs2:15.2079,res:1.3428,hr:0.9453,bk:0.0568,qf:2.4763,aw:2.8718,ak:3,ae:94.8311,vb:23.2164,td:1.1323,fb:11.6815,sw:1.4},ace_=x=>{const p={ace:1};for(const k in ACE0)p[k]=lerp(ACE0[k],ACE1[k],x);return p},
+ ACE0={jr:5,dz:1.4,lk:0.25,l0:19,gT:3.5,kl:0.0223,br:8,pg:219.6981,ov:90.0,dr:1.1,bl:1.4,hu:0.2048,tw:6,cz:1.0,cw:6.3788,rs:3.1443,w1:2.4,w2:4.2,am:60,tp:0.0,kx:2.6,kt:7,tk:0.0,hs:8,hz:88,hd:70,hx:5,ha:7.1525,hs2:14,res:10,hr:0.8,bk:1.2,qf:0.12,aw:0,ak:0.45,ae:80,vb:23.2164,td:1,fb:0,sw:2.2},
+ ACE1={jr:5,dz:1.4,lk:0.05,l0:23.3641,gT:3.5,kl:0.0223,br:59.3306,pg:219.6981,ov:90.0,dr:1.2021,bl:1.4,hu:0.2048,tw:16.7779,cz:1.0,cw:6.3788,rs:3.1443,w1:3.3519,w2:4.6578,am:211.9702,tp:0.0,kx:3.3488,kt:14,tk:0.0,hs:43.7303,hz:96.3574,hd:20.0,hx:2.0,ha:7.1525,hs2:15.2079,res:1.3428,hr:0.9453,bk:0.0568,qf:2.4763,aw:2.8718,ak:3,ae:94.8311,vb:23.2164,td:1.1323,fb:11.6815,sw:2.2},ace_=x=>{const p={ace:1};for(const k in ACE0)p[k]=lerp(ACE0[k],ACE1[k],x);return p},
  up=y=>y*(.6+.4*y*y),/* レートの差と勝率が合うように、走らせて測った曲線 */
  pro=w=>{const p={};for(const k in LOW)p[k]=lerp(LOW[k],PRO[k],w);return p};
 const MID=2300,PRT=2650,TOP=3400,can=r=>clamp(.2+(r-600)/(MID-600)*.8,0,1),wiz=r=>clamp((r-MID)/(PRT-MID),0,1)**2,gs=()=>{let a=0;for(let i=0;i<6;i++)a+=R01();return(a-3)*1.41};let RM=null;
 const any=a=>a[R01()*a.length|0];
 function persona(r,used){let n,k=0;do n=any(NAMES);while(used.has(n)&&k++<400);used.add(n);r=Math.round(clamp(r,350,TOP+60));const q=R01();return{n,r,sk:r,ag:q<.3?R01()*.15:q<.75?.25+R01()*.4:.7+R01()*.3,hot:R01(),nv:R01(),bs:any([0,0,1,2]),sd:R01()*2-1,talk:R01(),gm:0,js:0}}
 /* レースごとの準備。腕前に、その日の調子（±）が乗る */
-function sit(c,p){c.hp=p;if(!p)return;c.cm=p;const fm=p.sk+gs()*70,u=can(fm),w=wiz(fm);p.u=u;c.pr=fm>PRT?ace_(up(clamp((fm-PRT)/(TOP-PRT),0,1))):w>0?pro(w):null;c.fo2=null;c.hs=0;c.ace=0;c.nk=p.n;c.s0=.12+.88*Math.pow(u,.8);c.pace=.9+.11*Math.pow(u,.8);c.mx=(1-u)*.8*R01()+R01()*.3;c.ox=(R01()*2-1)*(1.2+3.4*(1-u));c.k0=u;c.ag=p.ag*(1-.35*w);if(w){c.mx*=1-w;c.ox*=1-.6*w}
+function sit(c,p){c.hp=p;if(!p)return;c.cm=p;const fm=p.sk+gs()*70,u=can(fm),w=wiz(fm);p.u=u;c.pr=fm>PRT?ace_(up(clamp((fm-PRT)/(TOP-PRT),0,1))):w>0?pro(w):null;c.fo2=null;c.hs=0;c.wy=null;c.ot=null;c.ace=0;c.nk=p.n;c.s0=.12+.88*Math.pow(u,.8);c.pace=.9+.11*Math.pow(u,.8);c.mx=(1-u)*.8*R01()+R01()*.3;c.ox=(R01()*2-1)*(1.2+3.4*(1-u));c.k0=u;c.ag=p.ag*(1-.35*w);if(w){c.mx*=1-w;c.ox*=1-.6*w}
  p.w=w;p.lag=(.015+.135*(1-u)+R01()*.02)*(1-.6*w);p.rt=.04+R01()*.16+(1-u)*.35*R01();p.q=[];p.k=0;p.hx=null;p.nx=0;p.st=0;p.sl=0;p.sk_=0;p.g=null;p.gt=0;p.an=.35+.65*Math.pow(u,.7)}
 /* 仕返し：当ててきた相手が近くにいる間は、横に並びにいく */
 function whim(c,tx,lim){const p=c.hp,g=p.g;if(!g||p.gt<st.t||g.dead||g.fall||g.fin)return tx;const d=g.s-c.s;if(d<-9||d>75)return tx;return d<14?lerp(tx,g.x+(Math.sign(c.x-g.x)||1)*5,.75):lerp(tx,g.x,.5)}
@@ -2057,7 +2067,7 @@ function room(){const pc=RM.re;if(RM.fresh||RM.new){RM.n++;const h=RM.gs,nw=S.rc
   if(nw){COURSES[AUTO]=RM.nx||rateCourse();RM.nx=null;S.course=AUTO}else{S.course=any(RACE.filter(i=>!pc.includes(i)));pc.push(S.course);if(pc.length>16)pc.shift()}}
  const[out,inn]=seatRoom();if(RM.fresh||RM.new||T.def!=COURSES[S.course])buildWorld(S.course);grid();st.s='room';show(0,0,0);$('room').hidden=false;RM.t=0;RM.cd=20;RM.tl=[];
  if(RM.new){talk('',`部屋に入りました（30人）`,'sy');plan_('hi',3,.8,6)}else if(RM.fresh){out.forEach((n,i)=>RM.tl.push([.3+i*.35,null,n+' が退室']));inn.forEach((n,i)=>RM.tl.push([1.6+i*.6,null,n+'入室']))}
- if(RM.fresh||RM.new){plan_(S.course==AUTO?'gen':'crs',1+(R01()<.5),2,9)}RM.new=RM.fresh=0;roomUI();if(people().some(p=>p.sk>PRT-150))setTimeout(()=>T.sp,80);$('rmgo').focus?.({preventScroll:true})}
+ if(RM.fresh||RM.new){plan_(S.course==AUTO?'gen':'crs',1+(R01()<.5),2,9)}RM.new=RM.fresh=0;roomUI();if(people().some(p=>p.sk>PRT-150))setTimeout(()=>{T.way({fkS:1});T.way({fkS:-1})},80);$('rmgo').focus?.({preventScroll:true})}
 const TN=r=>{const t=tier(r);return`<b style="color:${t[2]}">${t[1]}</b>`};
 function roomUI(){const e=S.el,c=COURSES[S.course];$('rmc').innerHTML=`第${RM.n}戦　${c.name}${S.course==AUTO?'<small>新コース</small>':''}`;$('rmk').textContent='次のコース：'+RCN[S.rc];roomMap();$('rmn').textContent=`目玉：${T.gm?.t||'なし'}　・　${st.prev?'前のレースの逆順':'くじ引き'}で${st.gr.indexOf(me.id)+1}番手スタート`;
  $('rmr').innerHTML=`<span class="big">${e.r}</span> ${TN(e.r)}${e.n<10?`<small>認定中 ${e.n}/10</small>`:`<small>最高 ${e.hi}</small>`}<small>${cr(cash())}</small>`;$('rmm').textContent='機体とパーツ';$('rmm').classList.toggle('af',canBuy());
